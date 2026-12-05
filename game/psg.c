@@ -26,10 +26,10 @@
 #define MAX_VOLUME         31
 #define MAX_ENV_SHAPE      15
 
-static volatile UINT8 * const psg_select =
+static volatile UINT8 *psg_select =
     (volatile UINT8 *)PSG_SELECT_ADDRESS;
 
-static volatile UINT8 * const psg_write =
+static volatile UINT8 *psg_write =
     (volatile UINT8 *)PSG_WRITE_ADDRESS;
 
 
