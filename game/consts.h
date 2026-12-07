@@ -28,7 +28,7 @@
 #define SHIP_START_Y   (SCREEN_HEIGHT - 2 * SHIP_HEIGHT)
 #define SHIP_SPEED     7
 #define SHOT_SPEED     4
-#define ASTEROID_SPEED 2
+#define ASTEROID_SPEED 1
 
 #define MAX_SHOTS      36
 #define MAX_ASTEROIDS  10
