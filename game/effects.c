@@ -72,7 +72,7 @@ void play_explosion_effect(void)
 void play_game_over_effect(void)
 {
     if (!effects_enabled)
-        sreturn;
+        return;
 
     set_volume(CHANNEL_C, 0);
 
