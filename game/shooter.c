@@ -22,7 +22,7 @@
 
 #define SCREEN_BYTES 32000UL
 #define SCREEN_ALIGN 256UL
-#define GAME_TICK_INTERVAL 2UL
+#define GAME_TICK_INTERVAL 4UL
 
 /* Each screen has its own previous model for selective erasure. */
 typedef struct {
