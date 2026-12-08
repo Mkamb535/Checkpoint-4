@@ -152,3 +152,15 @@ test_vbl.o: test_vbl.c vbl.h types.h bool.h
 
 test_vbl.tos: test_vbl.o vbl.o vbl_isr.o isr.o intr.o
 	cc68x -g test_vbl.o vbl.o vbl_isr.o isr.o intr.o -o test_vbl.tos
+
+ikbd.o: ikbd.c ikbd.h isr.h types.h bool.h
+	cc68x -g -c ikbd.c
+
+ikbd_isr.o: ikbd_isr.s
+	gen -L2 -D ikbd_isr.s
+
+test_ikbd.o: test_ikbd.c ikbd.h types.h bool.h
+	cc68x -g -c test_ikbd.c
+
+test_ikbd.tos: test_ikbd.o ikbd.o ikbd_isr.o isr.o intr.o
+	cc68x -g test_ikbd.o ikbd.o ikbd_isr.o isr.o intr.o -o test_ikbd.tos
