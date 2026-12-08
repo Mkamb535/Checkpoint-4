@@ -1,6 +1,8 @@
 #ifndef RASTER_H
 #define RASTER_H
 #include "types.h"
+UINT16 *get_video_base(void);
+void set_video_base(UINT16 *base);
 void clear_screen(UINT32 *base);
 void clear_region(UINT32 *base, int row, int col, UINT16 length, UINT16 width);
 void plot_pixel(UINT8 *base, int row, int col);
