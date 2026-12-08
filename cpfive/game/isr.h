@@ -12,5 +12,6 @@ Vector install_vector(int num, Vector vector);
 
 UINT16 disable_interrupts(void);
 void restore_interrupts(UINT16 old_sr);
+UINT16 in_supervisor_mode(void);
 
 #endif
