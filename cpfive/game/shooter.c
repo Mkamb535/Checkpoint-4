@@ -108,6 +108,7 @@ static void handle_input(Game *game, char key)
 static void restart_game(Game *game)
 {
     stop_sound();
+    stop_effects();
 
     game_seed++;
 
@@ -284,10 +285,9 @@ static void game_vbl_handler(void)
         return;
     }
 
+    update_effects();
     update_auto_fire(&game);
-
     update_game(&game, 1UL);
-
     update_game_music(&game, 1UL);
 }
 
