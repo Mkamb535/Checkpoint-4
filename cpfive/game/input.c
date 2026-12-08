@@ -1,38 +1,66 @@
-
 /*
- * File:        input.c
- * Course:      COMP 2659 - Computing Machinery II
- * Instructor:  Steve Kalmar
- * Team/Author: Ranvir Gill, Nehaal Irtija, Manjot Kambo
- *
- * Purpose:     Implements reusable keyboard input unctions for Atari ST applications.
- *              Wraps TOS operating-system calls to detect and read keyboard input without
- *              exposing hardware-specific operations to the application.
- *
- * Notes:       This module is game-independent. Only keyboard input is supported.
+ * COMP 2659 - Checkpoint 5
+ * Game keyboard input interface.
  */
 
-#include <osbind.h>
 #include "input.h"
+#include "ikbd.h"
 
 /*
- * Purpose: Checks whether keyboard input is pending.
- * Input: None.
- * Returns: 1 if input is available, 0 otherwise.
- * Notes: Does not consume the pending character.
+ * Purpose: Checks whether keyboard input exists.
  */
 int has_input(void)
 {
-    return Cconis() != 0;
+    return keyboard_pending();
 }
 
 /*
- * Purpose: Reads the next keyboard character.
- * Input: None.
- * Returns: The next character from the keyboard.
- * Notes: Uses Cnecin() to read without echoing. May block if no input is available.
+ * Purpose: Converts a hardware scan code into
+ *          a character recognized by the game.
+ */
+static char translate_scancode(UINT8 code)
+{
+    switch (code) {
+
+        case KEY_ESC:
+            return 27;
+
+        case KEY_1:
+            return '1';
+
+        case KEY_ENTER:
+            return 13;
+
+        case KEY_Q:
+            return 'q';
+
+        case KEY_A:
+            return 'a';
+
+        case KEY_D:
+            return 'd';
+
+        case KEY_S:
+            return 's';
+
+        case KEY_SPACE:
+            return ' ';
+
+        case KEY_P:
+            return 'p';
+
+        case KEY_R:
+            return 'r';
+
+        default:
+            return 0;
+    }
+}
+
+/*
+ * Purpose: Retrieves the next game input.
  */
 char get_input(void)
 {
-    return (char)Cnecin();
+    return translate_scancode(read_scancode());
 }
