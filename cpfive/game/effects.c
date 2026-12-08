@@ -23,8 +23,12 @@
 #define GAME_OVER_TONE     850
 #define GAME_OVER_DURATION 7000
 
-
 static BOOL effects_enabled = FALSE;
+
+#define EXPLOSION_TICKS 35
+#define GAME_OVER_TICKS 70
+
+static int effect_ticks = 0;
 
 /*
  * Enables or disables game sound effects.
@@ -38,10 +42,10 @@ void enable_effects(BOOL enabled)
         stop_effects();
 }
 
-/* Plays a short, high-pitched shooting sound. */
+/* Plays a shooting sound if no priority effect is active. */
 void play_shoot_effect(void)
 {
-    if (!effects_enabled)
+    if (!effects_enabled || effect_ticks > 0)
         return;
 
     set_volume(CHANNEL_C, 0);
@@ -59,6 +63,11 @@ void play_explosion_effect(void)
     if (!effects_enabled)
         return;
 
+    if (effect_ticks > EXPLOSION_TICKS)
+        return;
+
+    effect_ticks = EXPLOSION_TICKS;
+
     set_volume(CHANNEL_C, 0);
 
     set_noise(EXPLOSION_NOISE);
@@ -68,11 +77,13 @@ void play_explosion_effect(void)
     set_volume(CHANNEL_C, ENVELOPE_VOLUME);
 }
 
-/* Plays a longer, low-pitched game-over sound. */
+/* Plays a high-priority game-over sound. */
 void play_game_over_effect(void)
 {
     if (!effects_enabled)
         return;
+
+    effect_ticks = GAME_OVER_TICKS;
 
     set_volume(CHANNEL_C, 0);
 
@@ -83,9 +94,18 @@ void play_game_over_effect(void)
     set_volume(CHANNEL_C, ENVELOPE_VOLUME);
 }
 
-/* Silences effects without stopping background music. */
+/* Silences effects and resets the priority timer. */
 void stop_effects(void)
 {
+    effect_ticks = 0;
+
     set_volume(CHANNEL_C, 0);
     enable_channel(CHANNEL_C, 0, 0);
+}
+
+/* Updates the sound effect priority timer every VBL. */
+void update_effects(void)
+{
+    if (effect_ticks > 0)
+        effect_ticks--;
 }
