@@ -87,7 +87,7 @@ test_ras.o: test_ras.c raster.h font.h types.h
 
 # ---- input module ----
 
-input.o: input.c input.h
+input.o: input.c input.h ikbd.h types.h bool.h
 	cc68x -g -c input.c
 
 # ---- input test driver ----
