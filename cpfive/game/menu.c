@@ -5,23 +5,50 @@
  * Team/Author: Ranvir Gill, Nehaal Irtija, Manjot Kambo
  *
  * Purpose: Displays the splash screen and handles
- *          keyboard-based menu selection.
+ *          mouse and keyboard-based menu selection.
  */
 
 #include "menu.h"
 #include "raster.h"
 #include "input.h"
 #include "font.h"
+#include "ikbd.h"
+#include "vbl.h"
+#include "isr.h"
+#include <osbind.h>
+
+extern void write_video_base(UINT32 address);
 
 #define BUTTON_X      208
 #define BUTTON_WIDTH  224
 #define BUTTON_HEIGHT 40
+#define PLAY_BUTTON_Y 200
+#define QUIT_BUTTON_Y 256
 
 static const UINT16 menu_ship[16] = {
     0x0180, 0x0180, 0x03C0, 0x03C0,
     0x07E0, 0x07E0, 0x07E0, 0x0FF0,
     0x0FF0, 0x2FF4, 0x6FF6, 0xFFFF,
     0xFFFF, 0xF3CF, 0xC303, 0xC303
+};
+
+static const UINT16 mouse_pointer[16] = {
+    0x8000,
+    0xC000,
+    0xE000,
+    0xF000,
+    0xF800,
+    0xFC00,
+    0xFE00,
+    0xFF00,
+    0xFF80,
+    0xFC00,
+    0xDC00,
+    0x8E00,
+    0x0E00,
+    0x0700,
+    0x0700,
+    0x0000
 };
 
 /* Draws one character at twice its normal size. */
@@ -109,8 +136,11 @@ static void draw_menu(UINT8 *base)
     plot_16bit_bitmap((UINT16 *)base,
                       152, 312, menu_ship, 16);
 
-    draw_button(base, 200, 264, "1 - ONE PLAYER");
-    draw_button(base, 256, 288, "Q - QUIT");
+    draw_button(base, PLAY_BUTTON_Y, 264,
+            "1 - ONE PLAYER");
+
+    draw_button(base, QUIT_BUTTON_Y, 288,
+            "Q - QUIT");
 
     plot_string(base, 320, 212,
                 "A: LEFT  D: RIGHT  S: STOP");
@@ -122,24 +152,148 @@ static void draw_menu(UINT8 *base)
 }
 
 /*
- * Displays the main menu.
- * Returns TRUE to start a game or FALSE to quit.
+ * Purpose: Draws the mouse pointer at its
+ *          current screen position.
  */
-BOOL show_menu(UINT8 *base)
+static void draw_pointer(UINT8 *base,
+                         const MouseState *mouse)
+{
+    plot_16bit_bitmap((UINT16 *)base,
+                      mouse->y,
+                      mouse->x,
+                      mouse_pointer,
+                      16);
+}
+
+/*
+ * Purpose: Determines whether the mouse
+ *          is inside a menu button.
+ */
+static BOOL inside_button(const MouseState *mouse,
+                          int button_y)
+{
+    return mouse->x >= BUTTON_X &&
+           mouse->x < BUTTON_X + BUTTON_WIDTH &&
+           mouse->y >= button_y &&
+           mouse->y < button_y + BUTTON_HEIGHT;
+}
+
+/*
+ * Purpose: Determines which menu option
+ *          was selected by the mouse.
+ * Returns: 1 for play, -1 for quit,
+ *          or 0 for no selection.
+ */
+static int handle_click(const MouseState *mouse)
+{
+    if (inside_button(mouse, PLAY_BUTTON_Y))
+        return 1;
+
+    if (inside_button(mouse, QUIT_BUTTON_Y))
+        return -1;
+
+    return 0;
+}
+
+/*
+ * Purpose: Handles optional keyboard
+ *          shortcuts on the main menu.
+ */
+static int handle_menu_key(void)
 {
     char key;
 
+    if (!has_input())
+        return 0;
+
+    key = get_input();
+
+    if (key == '1' || key == 13)
+        return 1;
+
+    if (key == 'q' || key == 'Q' || key == 27)
+        return -1;
+
+    return 0;
+}
+
+/*
+ * Purpose: Schedules a menu page flip and
+ *          clears the render request.
+ */
+static void flip_menu(UINT8 *base)
+{
+    long old_ssp;
+    UINT16 old_sr;
+
+    old_ssp = Super(0L);
+    old_sr = disable_interrupts();
+
+    write_video_base((UINT32)base);
+
+    render_request = FALSE;
+
+    restore_interrupts(old_sr);
+    Super(old_ssp);
+}
+
+/*
+ * Purpose: Renders the menu and mouse pointer
+ *          into the back framebuffer.
+ */
+static void render_menu(UINT8 *base,
+                        const MouseState *mouse)
+{
     draw_menu(base);
 
-    while (TRUE) {
-        if (has_input()) {
-            key = get_input();
+    draw_pointer(base, mouse);
+}
 
-            if (key == '1' || key == 13)
-                return TRUE;
+/*
+ * Purpose: Displays and manages the
+ *          mouse-driven main menu.
+ * Returns: TRUE to start the game,
+ *          FALSE to quit.
+ * Precondition: Custom VBL and IKBD
+ *               handlers are installed.
+ */
+BOOL show_menu(UINT8 *front, UINT8 *back)
+{
+    MouseState mouse;
+    UINT8 previous_buttons;
+    UINT8 *temp;
+    int selection = 0;
 
-            if (key == 'q' || key == 'Q' || key == 27)
-                return FALSE;
+    get_mouse_state(&mouse);
+    previous_buttons = mouse.buttons;
+
+    while (selection == 0) {
+
+        get_mouse_state(&mouse);
+
+        if ((mouse.buttons & MOUSE_LEFT) &&
+            !(previous_buttons & MOUSE_LEFT))
+            selection = handle_click(&mouse);
+
+        previous_buttons = mouse.buttons;
+
+        if (selection == 0)
+            selection = handle_menu_key();
+
+        if (selection == 0 && render_request) {
+
+            render_menu(back, &mouse);
+            flip_menu(back);
+
+            temp = front;
+            front = back;
+            back = temp;
         }
     }
+
+    /* Wait for any scheduled page flip. */
+    while (!render_request)
+        ;
+
+    return selection == 1;
 }
