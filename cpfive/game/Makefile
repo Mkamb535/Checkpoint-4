@@ -96,7 +96,7 @@ test_in.o: test_in.c input.h
 	cc68x -g -c test_in.c
 
 
-psg.o: psg.c psg.h types.h bool.h
+psg.o: psg.c psg.h isr.h types.h bool.h
 	cc68x -g -c psg.c
 
 music.o: music.c music.h psg.h types.h bool.h
