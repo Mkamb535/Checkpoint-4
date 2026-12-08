@@ -4,6 +4,6 @@
 #include "types.h"
 #include "bool.h"
 
-BOOL show_menu(UINT8 *base);
+BOOL show_menu(UINT8 *front, UINT8 *back);
 
 #endif
