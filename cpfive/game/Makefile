@@ -140,3 +140,15 @@ isr.o: isr.c isr.h types.h
 
 intr.o: intr.s
 	gen -L2 -D intr.s
+
+vbl.o: vbl.c vbl.h isr.h types.h bool.h
+	cc68x -g -c vbl.c
+
+vbl_isr.o: vbl_isr.s
+	gen -L2 -D vbl_isr.s
+
+test_vbl.o: test_vbl.c vbl.h types.h bool.h
+	cc68x -g -c test_vbl.c
+
+test_vbl.tos: test_vbl.o vbl.o vbl_isr.o isr.o intr.o
+	cc68x -g test_vbl.o vbl.o vbl_isr.o isr.o intr.o -o test_vbl.tos
