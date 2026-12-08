@@ -10,6 +10,10 @@
  */
 #include "raster.h"
 #include "font.h"
+#include <osbind.h>
+
+extern UINT32 read_video_base(void);
+extern void write_video_base(UINT32 address);
 
 #define SCREEN_WIDTH 640
 #define SCREEN_HEIGHT 400
@@ -398,4 +402,40 @@ void plot_string(UINT8 *base, int row, int col, char *ch)
         current_col = current_col + 8;
         ch = ch + 1;
     }
+}
+
+/*
+ * Purpose: Retrieves the current video base address.
+ * Returns: Pointer to the current framebuffer.
+ */
+UINT16 *get_video_base(void)
+{
+    long old_ssp;
+    UINT32 address;
+
+    old_ssp = Super(0L);
+
+    address = read_video_base();
+
+    Super(old_ssp);
+
+    return (UINT16 *)address;
+}
+
+/*
+ * Purpose: Schedules a change of framebuffer.
+ * Input: A 256-byte aligned framebuffer address.
+ */
+void set_video_base(UINT16 *base)
+{
+    long old_ssp;
+
+    if (((UINT32)base & 0xFFUL) != 0)
+        return;
+
+    old_ssp = Super(0L);
+
+    write_video_base((UINT32)base);
+
+    Super(old_ssp);
 }
