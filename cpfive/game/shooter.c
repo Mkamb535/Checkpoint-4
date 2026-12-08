@@ -8,7 +8,6 @@
  */
 
 #include <osbind.h>
-#include <stdio.h>
 #include "model.h"
 #include "input.h"
 #include "asynch.h"
@@ -19,10 +18,14 @@
 #include "music.h"
 #include "effects.h"
 #include "menu.h"
+#include "isr.h"
+#include "vbl.h"
+#include "ikbd.h"
+
+extern void write_video_base(UINT32 address);
 
 #define SCREEN_BYTES 32000UL
 #define SCREEN_ALIGN 256UL
-#define GAME_TICK_INTERVAL 4UL
 
 /* Each screen has its own previous model for selective erasure. */
 typedef struct {
@@ -40,21 +43,11 @@ typedef struct {
 
 static UINT8 second_screen[SCREEN_BYTES + SCREEN_ALIGN - 1UL];
 static Frame frames[2];
-
-/*
- * Reads the protected clock and restores the original privilege mode.
- */
-static UINT32 get_time(void)
-{
-    long old_ssp;
-    UINT32 now;
-
-    old_ssp = Super(0L);
-    now = *(volatile UINT32 *)0x462L;
-    Super(old_ssp);
-
-    return now;
-}
+static Game game;
+static Model render_snapshot;
+static volatile BOOL quit_game = FALSE;
+static UINT32 game_seed = 1UL;
+static UINT16 fire_ticks = 0;
 
 /*
  * Returns a 256-byte aligned address within static screen storage.
@@ -116,21 +109,22 @@ static void restart_game(Game *game)
 {
     stop_sound();
 
-    init_model(&game->model, get_time());
+    game_seed++;
+
+    init_model(&game->model, game_seed);
 
     game->shoot_requested = FALSE;
     game->restart_requested = FALSE;
     game->pending_ticks = 0;
 
-    frames[0].valid = FALSE;
-    frames[1].valid = FALSE;
+    fire_ticks = 0;
 
     start_music();
 }
 
 /*
  * Processes pending input and advances the model
- * according to the elapsed VBL clock ticks.
+ * according to elapsed VBL ticks.
  */
 static void update_game(Game *game, UINT32 elapsed)
 {
@@ -161,6 +155,28 @@ static void update_game(Game *game, UINT32 elapsed)
 
     if (game->model.game_over)
         stop_music();
+}
+
+/*
+ * Generates repeated shooting requests while
+ * the spacebar is held down.
+ */
+static void update_auto_fire(Game *game)
+{
+    if (!model_is_running(&game->model) ||
+        !key_is_down(KEY_SPACE)) {
+
+        fire_ticks = 0;
+        return;
+    }
+
+    fire_ticks++;
+
+    if (fire_ticks >= 8) {
+
+        game->shoot_requested = TRUE;
+        fire_ticks = 0;
+    }
 }
 
 /*
@@ -228,13 +244,23 @@ static void draw_frame(Frame *frame, const Model *model)
 }
 
 /*
- * Schedules a physical screen buffer flip and waits for the next vertical blank.
+ * Schedules a framebuffer flip and clears
+ * the current render request.
  */
 static void show_frame(Frame *frame)
 {
-    Setscreen((void *)-1L, (void *)frame->base, -1);
+    long old_ssp;
+    UINT16 old_sr;
 
-    Vsync();
+    old_ssp = Super(0L);
+    old_sr = disable_interrupts();
+
+    write_video_base((UINT32)frame->base);
+
+    render_request = FALSE;
+
+    restore_interrupts(old_sr);
+    Super(old_ssp);
 }
 
 /*
@@ -248,72 +274,148 @@ static void update_game_music(const Game *game,
 }
 
 /*
- * Runs the main game loop.
- * Polls keyboard input and the system clock independently. Updates and renders the game only when the clock advances.
+ * Performs game updates once per vertical blank.
+ * Called from the custom VBL ISR.
  */
-/*
- * Runs the main game loop using elapsed VBL ticks,
- * keyboard input, music and double buffering.
- */
-static void run_game(Game *game)
+static void game_vbl_handler(void)
 {
-    int back = 1;
-    UINT32 previous, current, elapsed;
+    if (game.model.quit_requested) {
+        quit_game = TRUE;
+        return;
+    }
 
-    draw_frame(&frames[0], &game->model);
+    update_auto_fire(&game);
+
+    update_game(&game, 1UL);
+
+    update_game_music(&game, 1UL);
+}
+
+/*
+ * Processes keyboard input without allowing
+ * concurrent VBL updates to the game model.
+ */
+static void process_game_input(char key)
+{
+    long old_ssp;
+    UINT16 old_sr;
+
+    old_ssp = Super(0L);
+    old_sr = disable_interrupts();
+
+    handle_input(&game, key);
+
+    if (game.model.quit_requested)
+        quit_game = TRUE;
+
+    restore_interrupts(old_sr);
+    Super(old_ssp);
+}
+
+/*
+ * Copies the game model for rendering without
+ * concurrent modifications from the VBL ISR.
+ */
+static void capture_model(void)
+{
+    long old_ssp;
+    UINT16 old_sr;
+
+    old_ssp = Super(0L);
+    old_sr = disable_interrupts();
+
+    render_snapshot = game.model;
+
+    restore_interrupts(old_sr);
+    Super(old_ssp);
+}
+
+/*
+ * Runs the interrupt-driven main game loop.
+ */
+static void run_game(void)
+{
+    int back;
+
+    quit_game = FALSE;
+
+    frames[0].valid = FALSE;
+    frames[1].valid = FALSE;
+
+    if (get_video_base() == (UINT16 *)frames[0].base)
+        back = 1;
+    else
+        back = 0;
 
     enable_effects(TRUE);
+
     start_music();
 
-    previous = get_time();
+    set_vbl_handler(game_vbl_handler);
 
-    while (!game->model.quit_requested) {
+    while (!quit_game) {
 
-        while (has_input() && !game->model.quit_requested)
-            handle_input(game, get_input());
+        while (has_input() && !quit_game)
+            process_game_input(get_input());
 
-        current = get_time();
+        if (render_request && !quit_game) {
 
-        if (current != previous &&
-            !game->model.quit_requested) {
+            capture_model();
 
-            elapsed = current - previous;
-            previous = current;
+            draw_frame(&frames[back],
+                       &render_snapshot);
 
-            update_game(game, elapsed);
-            update_game_music(game, elapsed);
-
-            draw_frame(&frames[back], &game->model);
             show_frame(&frames[back]);
 
             back = 1 - back;
         }
     }
 
+    set_vbl_handler(0);
+
     stop_music();
+
     enable_effects(FALSE);
+
     stop_sound();
 }
 
 /*
- * Initializes the game and restores the original physical screen when the game exits.
- * Returns: 0 on normal exit.; 1 if the screen resolution is unsupported.
- * Requires Atari ST high resolution (640x400).
+ * Checks whether the Atari ST is operating
+ * in monochrome high-resolution mode.
  */
+static BOOL high_resolution(void)
+{
+    long old_ssp;
+    UINT8 resolution;
+
+    volatile UINT8 *video_mode =
+        (volatile UINT8 *)0xFF8260UL;
+
+    old_ssp = Super(0L);
+
+    resolution = *video_mode;
+
+    Super(old_ssp);
+
+    return (resolution & 0x03) == 2;
+}
+
 /*
- * Initializes the screen, displays the main menu,
- * runs the game and restores the original screen.
+ * Initializes the hardware, displays the menu,
+ * runs the game and restores the original
+ * hardware state before exiting.
  */
 int main(void)
 {
-    Game game;
+    UINT16 *original_screen;
 
-    if (Getrez() != 2) {
-        printf("Shooter requires ST high resolution (640x400).\n");
+    if (!high_resolution())
         return 1;
-    }
 
-    frames[0].base = (UINT8 *)Physbase();
+    original_screen = get_video_base();
+
+    frames[0].base = (UINT8 *)original_screen;
     frames[1].base = aligned_screen();
 
     frames[0].valid = FALSE;
@@ -321,21 +423,42 @@ int main(void)
 
     stop_sound();
 
-    if (show_menu(frames[0].base)) {
+    install_ikbd();
 
-        init_model(&game.model, get_time());
+    install_vbl();
+
+    if (show_menu(frames[0].base,
+                  frames[1].base)) {
+
+        init_model(&game.model, game_seed);
 
         game.shoot_requested = FALSE;
         game.restart_requested = FALSE;
         game.pending_ticks = 0;
 
-        run_game(&game);
+        run_game();
     }
+
+    set_vbl_handler(0);
 
     stop_sound();
 
-    show_frame(&frames[0]);
-    clear_screen((UINT32 *)frames[0].base);
+    render_request = FALSE;
+
+    set_video_base(original_screen);
+
+    /*
+     * Wait for the hardware to reload the
+     * original framebuffer address.
+     */
+    while (!render_request)
+        ;
+
+    uninstall_ikbd();
+
+    uninstall_vbl();
+
+    clear_screen((UINT32 *)original_screen);
 
     return 0;
 }
