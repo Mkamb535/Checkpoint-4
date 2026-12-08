@@ -11,6 +11,7 @@
 
 #include <stdio.h>
 #include "input.h"
+#include "ikbd.h"
 
 /*
  * Purpose: Tests keyboard input by polling for pending characters and displaying them.
@@ -25,6 +26,8 @@ int main(void)
     printf("Press keys to test input.\n");
     printf("Press Q to quit.\n\n");
 
+    install_ikbd();
+    
     while (running) {
         if (has_input()) {
             key = get_input();
@@ -37,6 +40,8 @@ int main(void)
         }
     }
 
+    uninstall_ikbd();
+    
     printf("Input test completed.\n");
 
     return 0;
