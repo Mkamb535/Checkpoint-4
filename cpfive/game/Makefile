@@ -134,3 +134,9 @@ test_vid.o: test_vid.c raster.h types.h
 
 test_vid.tos: test_vid.o raster.o font.o video.o
 	cc68x -g test_vid.o raster.o font.o video.o -o test_vid.tos
+
+isr.o: isr.c isr.h types.h
+	cc68x -g -c isr.c
+
+intr.o: intr.s
+	gen -L2 -D intr.s
