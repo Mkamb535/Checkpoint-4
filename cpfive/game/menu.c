@@ -51,6 +51,13 @@ static const UINT16 mouse_pointer[16] = {
     0x0000
 };
 
+typedef struct {
+    UINT8 pixels[16][3];
+    int row;
+    int col;
+    BOOL valid;
+} CursorBackground;
+
 /* Draws one character at twice its normal size. */
 static void draw_large_char(UINT8 *base, int row,
                             int col, char ch)
@@ -152,6 +159,50 @@ static void draw_menu(UINT8 *base)
 }
 
 /*
+ * Saves the background underneath the mouse pointer.
+ */
+static void save_background(UINT8 *base,
+                            CursorBackground *bg,
+                            const MouseState *mouse)
+{
+    int r, c;
+
+    bg->row = mouse->y;
+    bg->col = mouse->x / 8;
+
+    for (r = 0; r < 16 && bg->row + r < 400; r++) {
+        for (c = 0; c < 3 && bg->col + c < 80; c++) {
+            bg->pixels[r][c] =
+                base[(long)(bg->row + r) * 80
+                     + bg->col + c];
+        }
+    }
+
+    bg->valid = TRUE;
+}
+
+/*
+ * Restores the background underneath the old pointer.
+ */
+static void restore_background(UINT8 *base,
+                               CursorBackground *bg)
+{
+    int r, c;
+
+    if (!bg->valid)
+        return;
+
+    for (r = 0; r < 16 && bg->row + r < 400; r++) {
+        for (c = 0; c < 3 && bg->col + c < 80; c++) {
+            base[(long)(bg->row + r) * 80
+                 + bg->col + c] = bg->pixels[r][c];
+        }
+    }
+
+    bg->valid = FALSE;
+}
+
+/*
  * Purpose: Draws the mouse pointer at its
  *          current screen position.
  */
@@ -242,9 +293,12 @@ static void flip_menu(UINT8 *base)
  *          into the back framebuffer.
  */
 static void render_menu(UINT8 *base,
-                        const MouseState *mouse)
+                        const MouseState *mouse,
+                        CursorBackground *bg)
 {
-    draw_menu(base);
+    restore_background(base, bg);
+
+    save_background(base, bg, mouse);
 
     draw_pointer(base, mouse);
 }
@@ -260,12 +314,33 @@ static void render_menu(UINT8 *base,
 BOOL show_menu(UINT8 *front, UINT8 *back)
 {
     MouseState mouse;
+    CursorBackground backgrounds[2];
+    UINT8 *buffers[2];
     UINT8 previous_buttons;
-    UINT8 *temp;
     int selection = 0;
+    int back_index = 1;
+
+    buffers[0] = front;
+    buffers[1] = back;
+
+    backgrounds[0].valid = FALSE;
+    backgrounds[1].valid = FALSE;
+
+    draw_menu(back);
 
     get_mouse_state(&mouse);
     previous_buttons = mouse.buttons;
+
+    render_menu(back, &mouse, &backgrounds[1]);
+
+    flip_menu(back);
+
+    while (!render_request)
+        ;
+
+    draw_menu(front);
+
+    back_index = 0;
 
     while (selection == 0) {
 
@@ -282,16 +357,18 @@ BOOL show_menu(UINT8 *front, UINT8 *back)
 
         if (selection == 0 && render_request) {
 
-            render_menu(back, &mouse);
-            flip_menu(back);
+            get_mouse_state(&mouse);
 
-            temp = front;
-            front = back;
-            back = temp;
+            render_menu(buffers[back_index],
+                        &mouse,
+                        &backgrounds[back_index]);
+
+            flip_menu(buffers[back_index]);
+
+            back_index = 1 - back_index;
         }
     }
 
-    /* Wait for any scheduled page flip. */
     while (!render_request)
         ;
 
