@@ -443,9 +443,7 @@ int main(void)
 
     stop_sound();
 
-    render_request = FALSE;
-
-    set_video_base(original_screen);
+    show_frame(&frames[0]);
 
     /*
      * Wait for the hardware to reload the
