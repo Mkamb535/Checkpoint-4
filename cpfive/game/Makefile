@@ -46,7 +46,7 @@ cond.o: cond.c cond.h model.h consts.h ship.h shot.h asteroid.h score.h types.h 
 renderer.o: renderer.c renderer.h raster.h model.h types.h consts.h font.h ship.h shot.h asteroid.h score.h bool.h
 	cc68x -g -c renderer.c
 
-raster.o: raster.c raster.h font.h types.h
+raster.o: raster.c raster.h font.h types.h bool.h isr.h
 	cc68x -g -c raster.c
 
 font.o: font.c font.h types.h
