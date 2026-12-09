@@ -42,7 +42,17 @@ static UINT8 second_screen[SCREEN_BYTES + SCREEN_ALIGN - 1UL];
 static Frame frames[2];
 
 /*
- * Reads the protected clock and restores the original privilege mode.
+ * Function: get_time
+ * Purpose: Reads the protected vertical blank counter
+ *          and restores the original privelege mode
+ * Details: Function enters supervisor mode to access the vertical
+ *          blank counter memory, which is in the protected system
+ *          memory. It then accesses memory address 0x462, which 
+ *          contains the vbl. The function stores that in the 
+ *          variable now, restores the original context using Super(old_ssp),
+ *          and finally returns now, which contains the vbl
+ * Inputs:  no input parameters
+ * Outputs: UINT32 - current value of the vertical blank counter
  */
 static UINT32 get_time(void)
 {
@@ -57,7 +67,41 @@ static UINT32 get_time(void)
 }
 
 /*
- * Returns a 256-byte aligned address within static screen storage.
+ * Function: wait_for_vbl
+ * Purpose: Waits for the next vertical blank by monitoring
+ *          the system clock.
+ * Details: The function first calls get_time to retrieve the current
+ *          vbl, and stores that in previous, then enters into a loop
+ *          which terminates when the current vbl from get_time updates
+ *          to a different value than previous. The function is basically
+ *          another version of the Vsync(), which waits and tells 
+ *          the function when it encounters a vbl signal.
+ * Inputs:  None
+ * Outputs: None
+ */
+static void wait_for_vbl(void)
+{
+    UINT32 previous;
+
+    previous = get_time();
+
+    while (get_time() == previous)
+    {
+        /* Waiting for the clock to advance. */
+    }
+}
+
+/*
+ * Function: aligned_screen
+ * Purpose:  Returns a 256-byte aligned address within
+ *           static screen storage.
+ * Details:  This function ensures that the second FB is
+ *           aligned to a 256 byte boundary like the 
+ *           original FB, so that it can be used for the 
+ *           double buffering.
+ * Inputs:   void
+ * Outputs:  UINT8 - pointer that points to the aligned 
+ *                   starting address of the second FB
  */
 static UINT8 *aligned_screen(void)
 {
@@ -69,7 +113,12 @@ static UINT8 *aligned_screen(void)
 }
 
 /*
- * Records keyboard requests without immediately changing positions or shot slots.
+ * Function: handle_input
+ * Purpose:  Records keyboard requests without immediately
+ *           changing positions or shot slots.
+ * Inputs:   Game *game - current game model
+ *           char key - character retrieved from the keyboard
+ * Outputs:  void
  */
 static void handle_input(Game *game, char key)
 {
@@ -109,8 +158,12 @@ static void handle_input(Game *game, char key)
 }
 
 /*
- * Resets the game model, screen history and sound
- * when the player requests a restart.
+ * Function: restart_game
+ * Purpose:  Resets the game model and screen history
+ *           when the player requests a restart.
+ * Inputs:   Game *game - pointer to the current game
+ *                        model
+ * Outputs:  Void
  */
 static void restart_game(Game *game)
 {
@@ -129,8 +182,12 @@ static void restart_game(Game *game)
 }
 
 /*
- * Processes pending input and advances the model
- * according to the elapsed VBL clock ticks.
+ * Function: update_game
+ * Purpose: Processes pending input and advances the model
+ *          according to the elapsed VBL clock ticks.
+ * Inputs:  Game *game - pointer to the current game model
+ *          UINT32 elapsed - VBL ticks that have elapsed since
+ *                           previous update
  */
 static void update_game(Game *game, UINT32 elapsed)
 {
@@ -164,7 +221,14 @@ static void update_game(Game *game, UINT32 elapsed)
 }
 
 /*
- * Clears a rectangular object footprint using the raster library's row/column convention.
+ * Function: erase_object
+ * Purpose:  Clears a rectangular object footprint using
+ *           the raster library's row/column convention.
+ * Inputs:   UINT8 *base - memory address of the FB
+ *           int x - horizontal position of the object
+ *           int y - veritical position of the object
+ *           int w - width of the object in pixels
+ *           int h - height of the object in pixels
  */
 static void erase_object(UINT8 *base, int x, int y,
                          int w, int h)
@@ -174,7 +238,16 @@ static void erase_object(UINT8 *base, int x, int y,
 }
 
 /*
- * Erases previous object footprints instead of clearing the entire framebuffer.
+ * Function: erase_previous
+ * Purpose:  Erases previous object footprints instead
+ *           of clearing the entire framebuffer.
+ * Details:  This is the function that performs the selective
+ *           erasure, instead of erasing everything, and 
+ *           rendering everything each time. This function
+ *           focuses on the ship, asteroids, and shots, to erase
+ *           for re-rendering.
+ * Inputs:   Frame *frame - Framebuffer
+ * Outputs:  Void
  */
 static void erase_previous(Frame *frame)
 {
@@ -212,7 +285,19 @@ static void erase_previous(Frame *frame)
 }
 
 /*
- * Updates the selected screen and saves its model for the next time that framebuffer is used.
+ * Function: draw_frame
+ * Purpose:  Updates the selected screen and saves its model
+ *           for the next time that framebuffer is used.
+ * Details:  This function first checks if there is a previous rendered model
+ *           of the game, if there is, then it calls erase_previous to perform
+ *           selective erasure. Otherwise it calls clear_screen to clear the
+ *           entire FB, and it then draws the current game model when it calls
+ *           the function render. It then copies the entire model into the FB's
+ *           previous member, for the process to happen again. It finally sets the
+ *           valid flag to TRUE to tell that the FB does contain a rendered model.
+ * Inputs:   Frame *frame - the FB to update and its previous rendering history
+ *           const Model *model - current game model without allowing for
+ *                                modifications
  */
 static void draw_frame(Frame *frame, const Model *model)
 {
@@ -228,13 +313,19 @@ static void draw_frame(Frame *frame, const Model *model)
 }
 
 /*
- * Schedules a physical screen buffer flip and waits for the next vertical blank.
+ * Function: show_frame
+ * Purpose:  Switches the physical screen buffer and waits
+ *           for the next vertical blank using the system clock.
+ * Details:  The functions first sets the screen, by calling Setscreen,
+ *           it then waits for the VBL to advance before allowing the
+ *           program to continue.
+ * Inputs:   Frame *frame - pointer to the FB
  */
 static void show_frame(Frame *frame)
 {
     Setscreen((void *)-1L, (void *)frame->base, -1);
 
-    Vsync();
+    wait_for_vbl();
 }
 
 /*
@@ -248,12 +339,11 @@ static void update_game_music(const Game *game,
 }
 
 /*
- * Runs the main game loop.
- * Polls keyboard input and the system clock independently. Updates and renders the game only when the clock advances.
- */
-/*
- * Runs the main game loop using elapsed VBL ticks,
- * keyboard input, music and double buffering.
+ * Function: run_game
+ * Purpose:  Runs the main game loop.
+ * Details:  Polls keyboard input and the system clock independently. 
+             Updates and renders the game only when the clock advances.
+ * Inputs:   Game *game - the current game model
  */
 static void run_game(Game *game)
 {

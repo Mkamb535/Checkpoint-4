@@ -24,7 +24,19 @@ static const UINT16 menu_ship[16] = {
     0xFFFF, 0xF3CF, 0xC303, 0xC303
 };
 
-/* Draws one character at twice its normal size. */
+/*
+ * Function: draw_large_char
+ * Purpose:  Draws a character at twice its original font size.
+ * Details:  The function first checks if the character is printable or not.
+ *           If it is then, it retrieves the character from the font table.
+ *           Then it goes through each row of the character bitmap gotten 
+ *           from the font table, and expands the character, effectively
+ *           increasing its size. Lastly the character is plotted to the screen.
+ * Input:    UINT8 *base - framebuffer
+ *           int row - vertical position on the screen
+ *           int col - horizontal position on the screen 
+ *           char ch - character to draw.
+ */
 static void draw_large_char(UINT8 *base, int row,
                             int col, char ch)
 {
@@ -57,7 +69,16 @@ static void draw_large_char(UINT8 *base, int row,
                       row, col, bitmap, 16);
 }
 
-/* Draws a string using enlarged characters. */
+
+/*
+ * Function: draw_large_text
+ * Purpose:  Draws a string using enlarged characters
+ * Input:    UINT8 *base - framebuffer
+ *           int row - vertical position on the screen
+ *           int col - horizontal position on the screen 
+ *           const char *text - pointer to the string that 
+ *                              needs to be plotted
+ */
 static void draw_large_text(UINT8 *base, int row,
                             int col, const char *text)
 {
@@ -68,7 +89,14 @@ static void draw_large_text(UINT8 *base, int row,
     }
 }
 
-/* Draws a rectangular menu button. */
+/*
+ * Function: draw_button
+ * Purpose:  Draws a rectangular menu button.
+ * Input:    UINT8 *base - screen memory
+ *           int row - vertical position of the button
+ *           int text_col - horizontal position of the label
+ *           char *text - pointer to the string inside the button
+ */
 static void draw_button(UINT8 *base, int row,
                         int text_col, char *text)
 {
@@ -78,7 +106,12 @@ static void draw_button(UINT8 *base, int row,
     plot_string(base, row + 16, text_col, text);
 }
 
-/* Draws decorative background stars. */
+
+/*
+ * Function: draw_stars
+ * Purpose:  Draws decorative background stars
+ * Input:    UINT8 *base - screen memory
+ */
 static void draw_stars(UINT8 *base)
 {
     plot_pixel(base, 54, 52);
@@ -93,7 +126,12 @@ static void draw_stars(UINT8 *base)
     plot_pixel(base, 352, 584);
 }
 
-/* Draws the complete welcome screen. */
+
+/*
+ * Function: draw_menu
+ * Purpose:  Draws the complete welcome screen.
+ * Input:    UINT8 *base - screen memory
+ */
 static void draw_menu(UINT8 *base)
 {
     clear_screen((UINT32 *)base);
@@ -122,8 +160,11 @@ static void draw_menu(UINT8 *base)
 }
 
 /*
- * Displays the main menu.
- * Returns TRUE to start a game or FALSE to quit.
+ * Function: show_menu
+ * Purpose:  Displays the main menu.
+ * Input:    UINT8 *base - screen memory
+ * Outputs:  BOOL -> TRUE - to start game
+ *                -> FALSE - to quit
  */
 BOOL show_menu(UINT8 *base)
 {

@@ -27,9 +27,12 @@
 static BOOL effects_enabled = FALSE;
 
 /*
- * Enables or disables game sound effects.
- * Disabling effects also silences channel C.
+ * Function: enable_effects
+ * Purpose:  Enables or disables the game's sound effects
+ * Inputs:   BOOL enabled - TRUE -> enables the effects
+ *                        - FALSE -> disables the effects
  */
+
 void enable_effects(BOOL enabled)
 {
     effects_enabled = enabled;
@@ -38,7 +41,22 @@ void enable_effects(BOOL enabled)
         stop_effects();
 }
 
-/* Plays a short, high-pitched shooting sound. */
+/*
+ * Function: play_short_effect
+ * Purpose:  Plays a short, high pitched shooting sound
+ * Details:  The function first checks if the sound effects is
+ *           enabled or not. Then it sets channel C's volume to
+ *           0, to stop any effects that would be previously 
+ *           playing. Then it calls set_tone, passing SHOOT_TONE
+ *           into channel C, then it enables the channel to
+ *           enable the tone and disable noise generation. Then
+ *           the function configures the envelope so that the sound
+ *           effect fades out, due to the shape of the envelope. It
+ *           then sets the volume register, allowing the envelope to 
+ *           control the channel's volume automatically.
+ * Inputs:   Void
+ * Outputs:  Void
+ */
 void play_shoot_effect(void)
 {
     if (!effects_enabled)
@@ -53,7 +71,21 @@ void play_shoot_effect(void)
     set_volume(CHANNEL_C, ENVELOPE_VOLUME);
 }
 
-/* Plays a fading explosion using PSG noise. */
+/*
+ * Function: play_explosion_effect
+ * Purpose:  Plays a fading explosion using PSG noise.
+ * Details:  The function first checks if the sound effects is
+ *           enabled or not. Then it sets channel C's volume to
+ *           0, to stop any effects that would be previously 
+ *           playing. Then it calls set_noise with the EXPLOSION_NOISE
+ *           to configure the psg noise. After that enable channel is 
+ *           called to disable tone generation, then the envelope happens
+ *           to give the effect its shape, and lastly set_volume sets 
+ *           the volume register to 16 to allow the envelope to 
+ *           automatically control the volume of the effect.
+ * Inputs:   Void
+ * Outputs:  Void
+ */
 void play_explosion_effect(void)
 {
     if (!effects_enabled)
@@ -68,7 +100,22 @@ void play_explosion_effect(void)
     set_volume(CHANNEL_C, ENVELOPE_VOLUME);
 }
 
-/* Plays a longer, low-pitched game-over sound. */
+/*
+ * Function: play_game_over_effect
+ * Purpose:  Plays a longer, low-pitched game-over sound. (Game over sound)
+ * Details:  This function basically follows the same steps as 
+ *           the previous functions where first it checks if the
+ *           effects are enabled or not, after that it sets the volume
+ *           to 0 to stop any prevous sound effects that were playing
+ *           in channel C. Then the tone is set with GAME_OVER_TONE,
+ *           and the channel is enabled for tone generation. AFter 
+ *           that the envelope is set to give the effect its shape,
+ *           and then the volume is set with the ENVELOPE_VOLUME, 
+ *           so that the envelope shape can control the volume of the
+ *           effect automatically.
+ * Inputs:   Void
+ * Outputs:  Void
+ */
 void play_game_over_effect(void)
 {
     if (!effects_enabled)
@@ -83,7 +130,12 @@ void play_game_over_effect(void)
     set_volume(CHANNEL_C, ENVELOPE_VOLUME);
 }
 
-/* Silences effects without stopping background music. */
+/*
+ * Function: stop_effects
+ * Purpose:  Stops any currently playing sound effects
+ * Inputs:   Void
+ * Outputs:  void
+ */
 void stop_effects(void)
 {
     set_volume(CHANNEL_C, 0);
