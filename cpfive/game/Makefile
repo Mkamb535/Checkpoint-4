@@ -156,11 +156,11 @@ test_eff.tos: test_eff.o effects.o psg.o intr.o
 
 # ---- video base test ----
 
-test_vid.o: test_vid.c raster.h types.h
+test_vid.o: test_vid.c raster.h vbl.h ikbd.h isr.h types.h
 	cc68x -g -c test_vid.c
 
-test_vid.tos: test_vid.o raster.o font.o video.o
-	cc68x -g test_vid.o raster.o font.o video.o -o test_vid.tos
+test_vid.tos: test_vid.o raster.o font.o video.o vbl.o vbl_isr.o ikbd.o ikbd_isr.o isr.o intr.o
+	cc68x -g test_vid.o raster.o font.o video.o vbl.o vbl_isr.o ikbd.o ikbd_isr.o isr.o intr.o -o test_vid.tos
 
 # ---- VBL interrupt test ----
 
