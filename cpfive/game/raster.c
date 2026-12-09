@@ -11,6 +11,8 @@
 #include "raster.h"
 #include "font.h"
 #include <osbind.h>
+#include "isr.h"
+#include "bool.h"
 
 extern UINT32 read_video_base(void);
 extern void write_video_base(UINT32 address);
@@ -429,13 +431,20 @@ UINT16 *get_video_base(void)
 void set_video_base(UINT16 *base)
 {
     long old_ssp;
+    BOOL switched_mode;
 
     if (((UINT32)base & 0xFFUL) != 0)
         return;
 
-    old_ssp = Super(0L);
+    switched_mode = FALSE;
+
+    if (!in_supervisor_mode()) {
+        old_ssp = Super(0L);
+        switched_mode = TRUE;
+    }
 
     write_video_base((UINT32)base);
 
-    Super(old_ssp);
+    if (switched_mode)
+        Super(old_ssp);
 }
