@@ -1,3 +1,11 @@
+/*
+ * File:        raster.h
+ * Course:      COMP 2659 - Computing Machinery II
+ * Instructor:  Steve Kalmar
+ * Team/Author: Ranvir Gill, Nehaal Irtija, Manjot Kambo
+ *
+ * Purpose:     Holds all the function declarations for the raster library to use.
+ */
 #ifndef RASTER_H
 #define RASTER_H
 #include "types.h"

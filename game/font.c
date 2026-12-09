@@ -1,3 +1,11 @@
+/*
+ * File:        font.c
+ * Course:      COMP 2659 - Computing Machinery II
+ * Instructor:  Steve Kalmar
+ * Team/Author: Ranvir Gill, Nehaal Irtija, Manjot Kambo
+ *
+ * Purpose:     Contains the font table for text generation, used by the raster.c file.
+ */
 #include "font.h"
 
 const UINT8 font[] =

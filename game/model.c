@@ -9,15 +9,20 @@
  *              generates pseudo-random positions for asteroids.
  *
  *              The model stores the game state independently of the graphics and rendering modules.
+ * References:  [1] "Rand(3) - Linux Manual Page" Man7.org, 2025.
+ *              https://man7.org/linux/man-pages/man3/rand.3.html 
+ *              (accessed Oct 23, 2026)
  */
 #include "model.h"
 
 /*
- * Purpose: Initializes the entire game model to its starting state. Positions the ship at the
- *          bottom centre, initializes all shot and asteroid slots, and resets the score.
- * Input:   model - pointer to the model to initialize; seed - initial value for the random generator.
- * Output:  Updates all model fields, clears the spawn timer, and sets paused, game_over, and
- *          quit_requested to FALSE.
+ * Function: init_model
+ * Purpose:  Initializes the entire game model to its starting state. Positions the ship at the
+ *           bottom centre, initializes all shot and asteroid slots, and resets the score.
+ * Input:    Model *model - pointer to the model to initialize
+ *           UINT32 seed - initial value for the random generator.
+ * Output:   Void - Updates all model fields, clears the spawn timer, and sets paused, game_over, and
+ *           quit_requested to FALSE.
  */
 void init_model(Model *model, UINT32 seed)
 {
@@ -39,9 +44,18 @@ void init_model(Model *model, UINT32 seed)
 }
 
 /*
- * Purpose: Reports whether the game is currently playable.
- * Input: model - the model to inspect
- * Output: TRUE unless the game is paused, over, or quit
+ * Function: model_is_running
+ * Purpose:  Reports whether the game is currently playable.
+ * Input:    const Model *model - the model to inspect
+ *                                (const because this is for
+ *                                 mainly inspection, not to 
+ *                                 modify anything)
+ * Output:   BOOL -> TRUE - if the game is not paused,
+ *                          over, and a quit request wasn't
+ *                          submitted
+ *                -> FALSE - If the paused flag, game over 
+ *                           flag, or the quit request flag
+ *                           has been raised
  */
 BOOL model_is_running(const Model *model)
 {
@@ -49,9 +63,11 @@ BOOL model_is_running(const Model *model)
 }
 
 /*
- * Purpose: Fires a shot from the ship into the first free shot slot.
- * Input: model - the model to add the shot to
- * Output: TRUE if fired; FALSE (nothing changes) if every slot is in use
+ * Function: model_fire_shot
+ * Purpose:  Fires a shot from the ship into the first free shot slot.
+ * Input:    Model *model - the model to add the shot to
+ * Output:   BOOL -> TRUE - if fired
+ *                -> FALSE - (nothing changes) if every slot is in use
  */
 BOOL model_fire_shot(Model *model)
 {
@@ -67,9 +83,12 @@ BOOL model_fire_shot(Model *model)
 }
 
 /*
- * Purpose: Spawns an asteroid at the top of the screen in the first free slot.
- * Input: model - the model to add to;  x - left column (clamped on screen)
- * Output: TRUE if spawned; FALSE (nothing changes) if every slot is in use
+ * Function: model_spawn_asteroid_at
+ * Purpose:  Spawns an asteroid at the top of the screen in the first free slot.
+ * Input:    Model *model - the model to add to
+ *           int x - left column (clamped on screen)
+ * Output:   BOOL -> TRUE - if spawned
+ *                -> FALSE - (nothing changes) if every slot is in use
  */
 BOOL model_spawn_asteroid_at(Model *model, int x)
 {
@@ -85,9 +104,11 @@ BOOL model_spawn_asteroid_at(Model *model, int x)
 }
 
 /*
- * Purpose: Spawns an asteroid at a random column.
- * Input: model - the model to add to
- * Output: TRUE if spawned; FALSE if every slot is in use
+ * Function: model_spawn_asteroid
+ * Purpose:  Spawns an asteroid at a random column.
+ * Input:    Model *model - pointer to the model to add to
+ * Output:   BOOL -> TRUE - if spawned
+ *                -> FALSE - if every slot is in use
  */
 BOOL model_spawn_asteroid(Model *model)
 {
@@ -97,12 +118,22 @@ BOOL model_spawn_asteroid(Model *model)
 }
 
 /*
- * Purpose: Generates a pseudo-random integer using the model's linear congruential generator.
- * Input:   model - pointer to the model containing the random generator's current seed.
- *          range - number of possible output values.
- * Output:  Returns a value between 0 and range - 1. Returns 0 if range is zero.
- * Notes:   Updates the stored random seed when range is nonzero. The generator is intended for
- *          game behaviour, not cryptographic use.
+ * Function: model_random
+ * Purpose:  Generates a pseudo-random integer using the model's linear congruential generator.
+ * Input:    Model *model - pointer to the model containing the random generator's current seed.
+ *           UINT16 range - number of possible output values.
+ * Details:  The function first checks if the range given is 0, if it is, it returns a 0. 
+ *           Otherwise the function calculates a new pseudo random seed using the Linear 
+ *           Congruential Generator algorithm. Then the updated seed is shifted 16 bits to
+ *           right for the function to use the higher order bits, getting rid of the lower ones.
+ *           It then ANDs the seed with a bit mask, to clear the highest bit in the seed. Then
+ *           the modulus operator is used to restrict the result to the requested range, and
+ *           that value is sent back by converting it into UINT16 to use, in the function that
+ *           called model_random.
+ * Output:   UINT16 - Returns a value between 0 and range - 1. Returns 0 if range is zero.
+ * Notes:    Updates the stored random seed when range is nonzero. The generator is intended for
+ *           game behaviour, not cryptographic use.
+ * Note:     Reference [1] used for this function
  */
 UINT16 model_random(Model *model, UINT16 range)
 {
