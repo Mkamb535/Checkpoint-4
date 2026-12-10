@@ -17,8 +17,6 @@
 #include "isr.h"
 #include <osbind.h>
 
-extern void write_video_base(UINT32 address);
-
 #define BUTTON_X      208
 #define BUTTON_WIDTH  224
 #define BUTTON_HEIGHT 40
@@ -338,7 +336,7 @@ static void flip_menu(UINT8 *base)
     old_ssp = Super(0L);
     old_sr = disable_interrupts();
 
-    write_video_base((UINT32)base);
+    set_video_base((UINT16 *)frame->base);
 
     render_request = FALSE;
 
