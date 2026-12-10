@@ -78,9 +78,21 @@ static char restart_text[]   = "PRESS R TO RESTART";
 static char exit_text[]      = "PRESS ESC TO EXIT";
 
 /*
- * Purpose: Draws a character at twice its original font size.
- * Input: base - framebuffer; row and col - screen position;
- *        ch - character to draw.
+ * Function: plot_large_character
+ * Purpose:  Draws a character at twice its original font size.
+ * Details:  The function first checks if the character is printable or not.
+ *           If it is then, it calculates the character's index inside of the
+ *           font array, by subtracting its ASCII value from it. It then 
+ *           checks if the enlarged bitmap has already been generated or not,
+ *           if it hasn't the function then gets the memory address of the 
+ *           character, and then it iterates through the bitmap using loops 
+ *           to enlarge the character. Once the enlargement is done, the 
+ *           large_font_ready for the index is set to TRUE, so the large
+ *           character can be reused.
+ * Input:    UINT8 *base - framebuffer
+ *           int row - horizontal position on the screen
+ *           int col - vertical position on the screen 
+ *           char ch - character to draw.
  */
 static void plot_large_character(UINT8 *base, int row,
                                  int col, char ch)
@@ -119,9 +131,11 @@ static void plot_large_character(UINT8 *base, int row,
 }
 
 /*
- * Purpose: Draws a string using 16x16 characters.
- * Input: base - framebuffer; row and col - screen position;
- *        text - string to draw.
+ * Function: plot_large_string
+ * Purpose:  Draws a string using 16x16 characters.
+ * Input:    UINT8 *base - framebuffer; 
+ *           int row and col - screen position;
+ *           const char text - string to draw.
  */
 static void plot_large_string(UINT8 *base, int row,
                               int col, const char *text)
@@ -135,9 +149,11 @@ static void plot_large_string(UINT8 *base, int row,
 }
 
 /*
- * Purpose: Draws the ship using its 16x16 bitmap.
- * Input: ship - pointer to the ship to draw; base - pointer to the framebuffer.
- * Output: Draws the ship at its current position. No return value.
+ * Function: render_ship
+ * Purpose:  Draws the ship using its 16x16 bitmap.
+ * Input:    const Ship *ship - pointer to the ship to draw
+ *           UINT8 base - pointer to the framebuffer.
+ * Output:   Void - Draws the ship at its current position. No return value.
  */
 void render_ship(const Ship *ship, UINT8 *base)
 {
@@ -146,8 +162,10 @@ void render_ship(const Ship *ship, UINT8 *base)
 }
 
 /*
- * Purpose: Draws one shot.
- * Input: shot - the shot to draw;  base - frame buffer start
+ * Function: render_shot
+ * Purpose:  Draws one shot.
+ * Input:    const Shot *shot - the shot to draw
+ *           UINT8 *base - frame buffer start
  */
 void render_shot(const Shot *shot, UINT8 *base)
 {
@@ -155,8 +173,10 @@ void render_shot(const Shot *shot, UINT8 *base)
 }
 
 /*
- * Purpose: Draws one asteroid.
- * Input: asteroid - the asteroid to draw;  base - frame buffer start
+ * Function: render_asteroid
+ * Purpose:  Draws one asteroid.
+ * Input:    const Asteroid *asteroid - the asteroid to draw
+ *           UINT8 *base - frame buffer start
  */
 void render_asteroid(const Asteroid *asteroid, UINT8 *base)
 {
@@ -164,9 +184,12 @@ void render_asteroid(const Asteroid *asteroid, UINT8 *base)
                       asteroid_bitmap, asteroid->height);
 }
 
+
 /*
- * Purpose: Draws "SCORE: <value>" at the score's position.
- * Input: score - the score to draw; base - frame buffer start
+ * Function: render_score
+ * Purpose:  Draws "SCORE: <value>" at the score's position.
+ * Input:    const Score *score - the score to draw
+ *           UINT8 *base - frame buffer start
  */
 void render_score(const Score *score, UINT8 *base)
 {
@@ -177,8 +200,9 @@ void render_score(const Score *score, UINT8 *base)
 }
 
 /*
- * Purpose: Draws the PAUSED message in the middle of the screen.
- * Input: base - frame buffer start
+ * Function: render_pause_message 
+ * Purpose:  Draws the PAUSED message in the middle of the screen.
+ * Input:    UINT8 *base - frame buffer start
  */
 void render_pause_message(UINT8 *base)
 {
@@ -186,8 +210,9 @@ void render_pause_message(UINT8 *base)
 }
 
 /*
- * Purpose: Draws the GAME OVER message in the middle of the screen.
- * Input: base - frame buffer start
+ * Function: render_game_over_message
+ * Purpose:  Draws the GAME OVER message in the middle of the screen.
+ * Input:    UINT8 *base - frame buffer start
  */
 void render_game_over_message(UINT8 *base)
 {
@@ -202,9 +227,12 @@ void render_game_over_message(UINT8 *base)
 }
 
 /*
- * Purpose: Draws all active shots in the shot array.
- * Input: shots - array containing MAX_SHOTS entries; base - pointer to the framebuffer.
- * Output: Draws active shots at their current positions. Inactive shots are skipped. No return value.
+ * Function: render_all_shots
+ * Purpose:  Draws all active shots in the shot array.
+ * Input:    const Shot *shots - array containing MAX_SHOTS entries
+ *           UINT *base - pointer to the framebuffer.
+ * Output:   Void - Draws active shots at their current positions. 
+ *                  Inactive shots are skipped. No return value.
  */
 static void render_all_shots(const Shot *shots, UINT8 *base)
 {
@@ -218,9 +246,12 @@ static void render_all_shots(const Shot *shots, UINT8 *base)
 }
 
 /*
- * Purpose: Draws all active asteroids in the asteroid array.
- * Input: asteroids - array containing MAX_ASTEROIDS entries; base - pointer to the framebuffer.
- * Output: Draws active asteroids at their current positions. Inactive asteroids are skipped. No return value.
+ * Function: render_all_asteroids
+ * Purpose:  Draws all active asteroids in the asteroid array.
+ * Input:    const Asteroid *asteroids - array containing MAX_ASTEROIDS entries
+ *           UINT8 *base - pointer to the framebuffer.
+ * Output:   Void -Draws active asteroids at their current positions.
+ *           Inactive asteroids are skipped. No return value.
  */
 static void render_all_asteroids(const Asteroid *asteroids, UINT8 *base)
 {
@@ -234,12 +265,14 @@ static void render_all_asteroids(const Asteroid *asteroids, UINT8 *base)
 }
 
 /*
- * Purpose: Renders one complete frame using the current game model. Draws the score, ship, active shots,
- *          active asteroids, and any game status message.
- * Input: model - pointer to the current game state; base - pointer to the framebuffer.
- * Output: Updates the framebuffer with the game objects and applicable status message. No return value.
- * Notes: Displays GAME OVER when the game has ended, otherwise displays PAUSED when paused.
- *        Does not clear the framebuffer before drawing.
+ * Function: render
+ * Purpose:  Renders one complete frame using the current game model. Draws the score, ship, active shots,
+ *           active asteroids, and any game status message.
+ * Input:    const Model *model - pointer to the current game state
+ *           UINT8 *base - pointer to the framebuffer.
+ * Output:   Void - Updates the framebuffer with the game objects and applicable status message. No return value.
+ * Notes:    Displays GAME OVER when the game has ended, otherwise displays PAUSED when paused.
+ *           Does not clear the framebuffer before drawing.
  */
 void render(const Model *model, UINT8 *base)
 {

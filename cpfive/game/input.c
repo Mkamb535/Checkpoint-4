@@ -1,19 +1,40 @@
 /*
- * COMP 2659 - Checkpoint 5
- * Game keyboard input interface.
+ * File:        input.c
+ * Course:      COMP 2659 - Computing Machinery II
+ * Instructor:  Steve Kalmar
+ * Team/Author: Ranvir Gill, Nehaal Irtija, Manjot Kambo
+ *
+ * Purpose:     Game keyboard input interface.
+ *
  */
-
 #include "input.h"
 #include "ikbd.h"
 
 /*
- * Purpose: Checks whether keyboard input exists.
+ * Function: has_input
+ * Purpose:  Checks whether keyboard input is pending.
+ * Input:    Void - no inputs
+ * Output:   int -> 1 - Keyboard input is available
+ *               -> 0 - No keyboard input is availabe
  */
 int has_input(void)
 {
     return keyboard_pending();
 }
 
+/*
+ * Function: translate_scancode
+ * Purpose:  Converts a hardware scan code into
+ *           a character recognized by the game.
+ * Details:  The function retrieves a scancode from 
+ *           its parameters, and uses a switch statement
+ *           to compare that scancode against predefined 
+ *           keyboard constants. If any scancode matchs
+ *           the corresponding ASCII value is returned.
+ * Input:    UINT8 code - the scancode that needs to 
+ *                        translated
+ * Output:   char - ASCII character
+ */
 /*
  * Purpose: Converts a hardware scan code into
  *          a character recognized by the game.
@@ -58,7 +79,10 @@ static char translate_scancode(UINT8 code)
 }
 
 /*
- * Purpose: Retrieves the next game input.
+ * Function: get_input
+ * Purpose:  Retrieves the next game input.
+ * Input:    Void - no inputs
+ * Output:   Void
  */
 char get_input(void)
 {

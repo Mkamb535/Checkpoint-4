@@ -40,7 +40,11 @@ typedef struct {
 } PSGCritical;
 
 /*
- * Purpose: Enters a protected PSG critical section.
+ * Function: begin_psg_access
+ * Purpose:  Enters a protected PSG critical section.
+ * Inputs:   PSGCritical *state - pointer to the structure
+ *                                which saves the previous 
+ *                                CPU state
  */
 static void begin_psg_access(PSGCritical *state)
 {
@@ -55,7 +59,11 @@ static void begin_psg_access(PSGCritical *state)
 }
 
 /*
- * Purpose: Restores the previous CPU state.
+ * FunctionL end_psg_access
+ * Purpose:  Restores the previous CPU state.
+ * Inputs:   PSGCritical *state - pointer to the structure
+ *                                which saves the previous 
+ *                                CPU state   
  */
 static void end_psg_access(PSGCritical *state)
 {
@@ -67,8 +75,21 @@ static void end_psg_access(PSGCritical *state)
 
 
 /*
- * Purpose: Reads the value of a PSG register.
- * Returns: TRUE on success, FALSE for invalid input.
+ * Function: read_psg
+ * Purpose:  Reads the value of a PSG register.
+ * Details:  Handles input validation to see if the register
+ *           number supplied is valid or not, also sees if the 
+ *           value provided is also valid or not. It then 
+ *           enters supervisor mode, and writes the register
+ *           number to psg_select, and reads the contents in
+ *           value. Then the execution mode is restored and 
+ *           a TRUE is sent back to tell that the read was a 
+ *           success.
+ * Inputs:   UINT8 reg - register number to read
+ *           UINT8 *value - pointer to the register value
+ * Outputs:  BOOL -> TRUE - if the operation was successful
+ *                -> FALSE - if the register number or pointer
+ *                           is invalid.
  */
 BOOL read_psg(UINT8 reg, UINT8 *value)
 {
@@ -89,7 +110,11 @@ BOOL read_psg(UINT8 reg, UINT8 *value)
 
 
 /*
- * Purpose: Writes a byte to a PSG register.
+ * Function: write_psg
+ * Purpose:  Writes a byte to a PSG register.
+ * Inputs:   UINT8 reg - register number to write
+ *           UINT8 val - pointer to the register value
+ * Outputs:  void
  */
 void write_psg(UINT8 reg, UINT8 val)
 {
@@ -108,7 +133,11 @@ void write_psg(UINT8 reg, UINT8 val)
 
 
 /*
- * Purpose: Sets the 12-bit tone period of a channel.
+ * Function: set_tone
+ * Purpose:  Sets the 12-bit tone period of a channel.
+ * Inputs:   UINT8 channel - the channel to set
+ *           UINT16 tuning - 12 bit tone period
+ * Outputs:  void
  */
 void set_tone(UINT8 channel, UINT16 tuning)
 {
@@ -131,9 +160,12 @@ void set_tone(UINT8 channel, UINT16 tuning)
     end_psg_access(&state);
 }
 
-
 /*
- * Purpose: Sets channel volume or envelope mode.
+ * Function: set_volume
+ * Purpose:  Sets channel volume or envelope mode.
+ * Inputs:   UINT8 channel - the channel in which this is going to happen
+ *           UINT16 volume - volume register value
+ * Outputs:  void
  */
 void set_volume(UINT8 channel, UINT8 volume)
 {
@@ -145,8 +177,13 @@ void set_volume(UINT8 channel, UINT8 volume)
 
 
 /*
- * Purpose: Enables or disables tone and noise
- *          for the specified channel.
+ * Function: enable_channel
+ * Purpose:  Enables or disables tone and noise
+ *           for the specified channel.
+ * Inputs:   UINT8 channel - the channel to enable
+ *           UINT8 tone_on - tone enabler 
+ *           UINT8 noise_on - noise enabler
+ * Outputs:  void
  */
 void enable_channel(UINT8 channel, UINT8 tone_on,
                     UINT8 noise_on)
@@ -186,7 +223,10 @@ void enable_channel(UINT8 channel, UINT8 tone_on,
 
 
 /*
- * Purpose: Sets the 5-bit noise tuning value.
+ * Function: set_noise
+ * Purpose:  Sets the 5-bit noise tuning value.
+ * Inputs:   UINT8 tuning - noise period value
+ * Outputs:  void
  */
 void set_noise(UINT8 tuning)
 {
@@ -198,7 +238,20 @@ void set_noise(UINT8 tuning)
 
 
 /*
- * Purpose: Configures envelope shape and sustain.
+ * Function: set_envelope
+ * Purpose:  Configures envelope shape and sustain.
+ * Details:  The function first validates the shape
+ *           of the envelope. Then it writes the 
+ *           lower 8 bits of the envelope period,
+ *           then writes the upper 8 bits of the
+ *           envelope period, and then it sets the
+ *           shape of the envelope. The period is
+ *           divided into its lower and upper bits
+ *           because the PSG register can only store
+ *           8 bits, and the period uses all its 16 bits.
+ * Inputs:   UINT8 shape - envelope shape
+ *           UINT16 sustain - envelope period
+ * Outputs:  void
  */
 void set_envelope(UINT8 shape, UINT16 sustain)
 {
@@ -223,7 +276,10 @@ void set_envelope(UINT8 shape, UINT16 sustain)
 
 
 /*
- * Purpose: Silences all three PSG channels.
+ * Function: stop_sound
+ * Purpose:  Silences all three PSG channels.
+ * Inputs:   Void
+ * Outputs:  void
  */
 void stop_sound(void)
 {

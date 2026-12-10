@@ -62,13 +62,23 @@ static UINT16 current_note = 0;
 static UINT32 elapsed_ticks = 0;
 static BOOL playing = FALSE;
 
-/* Loads the current note into the PSG. */
+/*
+ * Function: play_note
+ * Purpose:  Loads the current note into the PSG.
+ * Inputs:   Void
+ * Outputs:  void
+ */
 static void play_note(void)
 {
     set_tone(CHANNEL_A, melody[current_note].tuning);
 }
 
-/* Starts the melody from its first note. */
+/*
+ * Function: start_music
+ * Purpose:  Starts the melody from its first note.
+ * Inputs:   Void
+ * Outputs:  void
+ */
 void start_music(void)
 {
     current_note = 0;
@@ -82,8 +92,11 @@ void start_music(void)
 }
 
 /*
- * Advances the melody according to elapsed VBL ticks.
- * Handles multiple elapsed notes when necessary.
+ * Function: update_music
+ * Purpose:  Advances the melody according to elapsed VBL ticks.
+ * Details:  It also handles multiple elapsed notes when necessary.
+ * Inputs:   Void
+ * Outputs:  void
  */
 void update_music(UINT32 time_elapsed)
 {
@@ -109,7 +122,12 @@ void update_music(UINT32 time_elapsed)
         play_note();
 }
 
-/* Stops music without interrupting sound effects. */
+/*
+ * Function: stop_music
+ * Purpose:  Stops music without interrupting sound effects.
+ * Inputs:   Void
+ * Outputs:  void
+ */
 void stop_music(void)
 {
     playing = FALSE;

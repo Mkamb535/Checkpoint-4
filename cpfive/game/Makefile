@@ -119,8 +119,8 @@ test_ren.tos: test_ren.o renderer.o raster.o font.o ship.o shot.o asteroid.o sco
 test_ras.o: test_ras.c raster.h font.h types.h
 	cc68x -g -c test_ras.c
 
-test_ras.tos: test_ras.o raster.o font.o video.o
-	cc68x -g test_ras.o raster.o font.o video.o -o test_ras.tos
+test_ras.tos: test_ras.o raster.o font.o video.o intr.o
+	cc68x -g test_ras.o raster.o font.o video.o intr.o -o test_ras.tos
 
 # ---- keyboard input test ----
 

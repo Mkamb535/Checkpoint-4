@@ -1,3 +1,12 @@
+/*
+ * File:        psg.h
+ * Course:      COMP 2659 - Computing Machinery II
+ * Instructor:  Steve Kalmar
+ * Team/Author: Ranvir Gill, Nehaal Irtija, Manjot Kambo
+ *
+ * Purpose:     Contains the function declarations from psg.c so 
+ *              that they can be used in different files.
+ */
 #ifndef PSG_H
 #define PSG_H
 

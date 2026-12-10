@@ -12,8 +12,12 @@
 #include "consts.h"
 
 /*
+ * Function: init_asteroid
  * Purpose: Makes the asteroid an inactive, correctly sized slot.
- * Input: asteroid - the asteroid to initialize
+ * Details: This function initializes the asteroid structure with default values through the provided
+ *          through the provided asteroid pointer in the function parameters by using the "->" arrow operator. 
+ * Input:   Asteroid *asteroid - Pointer to the asteroid structure that needs to be initialized 
+ * Output:  Void - It modifies the asteroid structure that is provided through the pointer
  */
 void init_asteroid(Asteroid *asteroid)
 {
@@ -27,10 +31,18 @@ void init_asteroid(Asteroid *asteroid)
 }
 
 /*
+ * Function: spawn_asteroid_at
  * Purpose: Activates an asteroid at the top of the screen and ensures its horizontal position is valid.
- * Input: asteroid - pointer to the asteroid to spawn; x - requested horizontal position in pixels.
- * Output: Updates the asteroid's position, direction, speed, and active status.
- * Assumption: The asteroid has already been initialized with a valid width.
+ * Details: The function first calculates the max horizontal position that the asteroid can spawn at without going outside the screen.
+ *          It then checks if the x, horizontal position provided from the function parameters, is within the screen. If it is below 0,
+ *          negative, then it sets the x value to 0, and if x is greater than max_x it then sets x to max_x. This is to prevent the 
+ *          asteroid from spawning outside of the screen. After the validation is complete, the function than assigns the asteroid structure's
+ *          x value, to the validated horizontal position, sets the vertical position to 0 so it spawns at the top of the screen, and then
+ *          it resets the asteroid's speed and direction to the default values and finally activates the asteroid, by setting it to TRUE,
+ *          to indicate the asteroid is available for game play.
+ * Input:   Asteroid *asteroid - Pointer to the asteroid structure that needs to be spawned
+ *          int x - The horizontal position where the asteroid should spawn
+ * Output:  Void - Function updates the asteroid's position, direction, speed, and active status.
  */
 void spawn_asteroid_at(Asteroid *asteroid, int x)
 {
@@ -49,8 +61,15 @@ void spawn_asteroid_at(Asteroid *asteroid, int x)
 }
 
 /*
+ * Function: move_asteroid
  * Purpose: Moves an active asteroid down by direction * speed pixels; does nothing if inactive.
- * Input: asteroid - the asteroid to move
+ * Details: First the function checks if the asteroid is active, if it isn't the function does
+ *          nothing. But when it is active, the function calculates the asteroid's vertical 
+ *          displacement (asteroid->direction * asteroid->speed), and then adds that value to
+ *          the asteroid's current vertical position. Nothing is returned from this function,
+ *          only the vertical position of the asteroid is updated through its pointer.
+ * Input:   Asteroid *asteroid - Pointer to the asteroid structure that needs to be spawned
+ * Output:  Void - Function updates the asteroid's vertical position.
  */
 void move_asteroid(Asteroid *asteroid)
 {
@@ -60,9 +79,16 @@ void move_asteroid(Asteroid *asteroid)
 }
 
 /*
+ * Function: asteroid_reached_level
  * Purpose: Reports whether the asteroid has fallen to a given horizontal level.
- * Input: asteroid - the asteroid to test;  level_y - the row of the level (e.g. top of the ship)
- * Output: TRUE if the asteroid is active and its bottom edge is at or below level_y
+ * Details: This function checks if asteroid is active, and if it has reached the indicated vertical
+ *          position on the screen, level_y. If the asteroid satisfies both conditions, the function
+ *          returns a TRUE, otherwise FALSE.
+ * Input:   Asteroid *asteroid - Pointer to the asteroid structure that needs to be spawned
+ *          int level_y - The vertical coordinate that the asteroid's vertical position 
+ *          is being compared with
+ * Output:  BOOL -> TRUE - if the asteroid is active and its bottom edge is at or below level_y
+ *               -> FALSE - The asteroid is inactive or has not yet reached level_y
  */
 BOOL asteroid_reached_level(const Asteroid *asteroid, int level_y)
 {

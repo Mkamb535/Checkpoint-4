@@ -1,5 +1,9 @@
 /*
- * COMP 2659 - Checkpoint 5
+ * File:                isr.c
+ * Course:              COMP 2659 - Computing Machinery II
+ * Instructor:          Steve Kalmar
+ * Team/Authors:        Ranvir Gill, Nehaal Irtija, Manjot Kambo
+ * 
  * Interrupt vector management.
  */
 
@@ -7,10 +11,12 @@
 #include "isr.h"
 
 /*
- * Purpose: Installs a custom interrupt vector.
- * Input: Vector number and new ISR address.
- * Returns: Original interrupt vector.
- * Precondition: Called from user mode.
+ * Function:      install_vector
+ * Purpose:       Installs a custom interrupt vector.
+ * Input:         int num - Vector number 
+ *                Vector vector - new ISR address.
+ * Returns:       Vector - Original interrupt vector.
+ * Precondition:  Called from user mode.
  */
 Vector install_vector(int num, Vector vector)
 {
