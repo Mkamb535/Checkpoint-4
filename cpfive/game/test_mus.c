@@ -8,47 +8,43 @@
  */
 
 #include <stdio.h>
-#include <osbind.h>
 #include "music.h"
 #include "psg.h"
+#include "vbl.h"
+#include "ikbd.h"
 
-#define VBL_CLOCK_ADDRESS 0x462UL
-
-/* Reads the system's 70 Hz VBL clock. */
-static UINT32 get_time(void)
+/*
+ * Updates the music on every vertical blank interrupt.
+ */
+static void music_vbl_handler(void)
 {
-    long old_ssp;
-    UINT32 time;
-
-    old_ssp = Super(0L);
-
-    time = *(volatile UINT32 *)VBL_CLOCK_ADDRESS;
-
-    Super(old_ssp);
-
-    return time;
+    update_music(1UL);
 }
 
-/* Plays the melody until a key is pressed. */
+/*
+ * Waits for a key using the custom keyboard driver.
+ */
+static void wait_for_key(void)
+{
+    while (!keyboard_pending())
+        ;
+
+    read_scancode();
+}
+
+/*
+ * Plays the melody until a key is pressed.
+ */
 static void test_playback(void)
 {
-    UINT32 previous;
-    UINT32 current;
-
     start_music();
 
-    previous = get_time();
+    set_vbl_handler(music_vbl_handler);
 
-    while (!Cconis()) {
-        current = get_time();
+    wait_for_key();
 
-        if (current != previous) {
-            update_music(current - previous);
-            previous = current;
-        }
-    }
+    set_vbl_handler(0);
 
-    Cnecin();
     stop_music();
 }
 
@@ -60,14 +56,26 @@ int main(void)
     printf("Listen for a repeating melody.\n");
     printf("Press any key to stop.\n");
 
+    install_ikbd();
+    install_vbl();
+
     test_playback();
 
-    printf("\nPress any key to restart music.\n");
-    Cnecin();
+    uninstall_ikbd();
+    uninstall_vbl();
 
+    printf("\nPress any key to restart music.\n");
+
+    install_ikbd();
+    install_vbl();
+
+    wait_for_key();
     test_playback();
 
     stop_sound();
+
+    uninstall_ikbd();
+    uninstall_vbl();
 
     printf("\nMusic test complete.\n");
 
