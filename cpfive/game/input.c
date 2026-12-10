@@ -35,46 +35,34 @@ int has_input(void)
  *                        translated
  * Output:   char - ASCII character
  */
-/*
- * Purpose: Converts a hardware scan code into
- *          a character recognized by the game.
- */
 static char translate_scancode(UINT8 code)
 {
+    static const char number_row[] = "1234567890-=";
+    static const char top_row[] = "qwertyuiop[]";
+    static const char middle_row[] = "asdfghjkl;'`";
+    static const char bottom_row[] = "zxcvbnm,./";
+
+    if (code >= 0x02 && code <= 0x0D)
+        return number_row[code - 0x02];
+
+    if (code >= 0x10 && code <= 0x1B)
+        return top_row[code - 0x10];
+
+    if (code >= 0x1E && code <= 0x29)
+        return middle_row[code - 0x1E];
+
+    if (code >= 0x2C && code <= 0x35)
+        return bottom_row[code - 0x2C];
+
     switch (code) {
-
-        case KEY_ESC:
-            return 27;
-
-        case KEY_1:
-            return '1';
-
-        case KEY_ENTER:
-            return 13;
-
-        case KEY_Q:
-            return 'q';
-
-        case KEY_A:
-            return 'a';
-
-        case KEY_D:
-            return 'd';
-
-        case KEY_S:
-            return 's';
-
-        case KEY_SPACE:
-            return ' ';
-
-        case KEY_P:
-            return 'p';
-
-        case KEY_R:
-            return 'r';
-
-        default:
-            return 0;
+        case 0x01: return 27;
+        case 0x0E: return 8;
+        case 0x0F: return 9;
+        case 0x1C: return 13;
+        case 0x2B: return '\\';
+        case 0x39: return ' ';
+        case 0x53: return 127;
+        default:   return 0;
     }
 }
 
