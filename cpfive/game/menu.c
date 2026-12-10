@@ -12,7 +12,6 @@
 #include "raster.h"
 #include "input.h"
 #include "font.h"
-#include "ikbd.h"
 #include "vbl.h"
 #include "isr.h"
 #include <osbind.h>
