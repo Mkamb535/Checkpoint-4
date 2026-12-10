@@ -336,7 +336,7 @@ static void flip_menu(UINT8 *base)
     old_ssp = Super(0L);
     old_sr = disable_interrupts();
 
-    set_video_base((UINT16 *)frame->base);
+    set_video_base((UINT16 *)base);
 
     render_request = FALSE;
 
