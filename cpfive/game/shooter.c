@@ -22,8 +22,6 @@
 #include "vbl.h"
 #include "ikbd.h"
 
-extern void write_video_base(UINT32 address);
-
 #define SCREEN_BYTES 32000UL
 #define SCREEN_ALIGN 256UL
 
@@ -313,7 +311,7 @@ static void show_frame(Frame *frame)
     old_ssp = Super(0L);
     old_sr = disable_interrupts();
 
-    write_video_base((UINT32)frame->base);
+    set_video_base((UINT16 *)frame->base);
 
     render_request = FALSE;
 
