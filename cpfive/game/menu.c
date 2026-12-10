@@ -290,7 +290,7 @@ static BOOL inside_button(const MouseState *mouse,
  * Function: handle_click
  * Purpose:  Determines which menu option
  *           was selected by the mouse.
- * Returns:  int -1 for play, -1 for quit,
+ * Returns:  int 1 for play, -1 for quit,
  *           or 0 for no selection.
  */
 static int handle_click(const MouseState *mouse)

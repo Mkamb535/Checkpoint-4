@@ -5,8 +5,7 @@
  * Instructor:  Steve Kalmar
  * Team/Author: Ranvir Gill, Nehaal Irtija, Manjot Kambo
  *
- * Purpose:     Declares the keyboard input functions used to detect and read user input.
- *              Provides a reusable interface between application code and operating-system eyboard input routines.
+ * Purpose:     Provides an interface for keyboard and mouse input using custom IKBD driver.
  *
  * Notes:       This module is game-independent. Operating-system calls are handled in input.c, not in the game module.
  */

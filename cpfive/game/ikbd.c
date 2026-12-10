@@ -1,8 +1,12 @@
 /*
- * COMP 2659 - Checkpoint 5
- * Intelligent keyboard and mouse driver.
+ * File:        ikbd.c
+ * Course:      COMP 2659 - Computing Machinery II
+ * Instructor:  Steve Kalmar
+ * Team/Author: Ranvir Gill, Nehaal Irtija, Manjot Kambo
+ *
+ * Purpose:     Implements custom keyboard and mouse driver, including interrupt
+ *              handling and buffered keyboard input.
  */
-
 #include <osbind.h>
 #include "ikbd.h"
 #include "isr.h"
