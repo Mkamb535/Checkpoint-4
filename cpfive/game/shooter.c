@@ -236,10 +236,8 @@ static void erase_previous(Frame *frame)
     const Model *old = &frame->previous;
     UINT8 *base = frame->base;
     int i;
-
     erase_object(base, old->ship.x, old->ship.y,
                  old->ship.width, old->ship.height);
-
     for (i = 0; i < MAX_SHOTS; i++)
         if (old->shots[i].active)
             erase_object(base,
@@ -247,7 +245,6 @@ static void erase_previous(Frame *frame)
                          old->shots[i].y,
                          old->shots[i].width,
                          old->shots[i].height);
-
     for (i = 0; i < MAX_ASTEROIDS; i++)
         if (old->asteroids[i].active)
             erase_object(base,
@@ -255,11 +252,9 @@ static void erase_previous(Frame *frame)
                          old->asteroids[i].y,
                          old->asteroids[i].width,
                          old->asteroids[i].height);
-
     erase_object(base, old->score.x, old->score.y,
                  old->score.width * 2,
                  old->score.height * 2);
-
     if (old->game_over)
         erase_object(base, 160, 152, 320, 88);
     else if (old->paused)
@@ -403,37 +398,27 @@ static void capture_model(void)
 static void run_game(void)
 {
     int back;
-
     quit_game = FALSE;
-
     frames[0].valid = FALSE;
     frames[1].valid = FALSE;
-
     if (get_video_base() == (UINT16 *)frames[0].base)
-        back = 1;
-    else
-        back = 0;
-
+    {
+      back = 1;  
+    }else {
+      back = 0;  
+    }
     enable_effects(TRUE);
-
     start_music();
-
     set_vbl_handler(game_vbl_handler);
-
     while (!quit_game) {
-
-        while (has_input() && !quit_game)
+        while (has_input() && !quit_game){
             process_game_input(get_input());
-
+        }
         if (render_request && !quit_game) {
-
             capture_model();
-
             draw_frame(&frames[back],
                        &render_snapshot);
-
             show_frame(&frames[back]);
-
             back = 1 - back;
         }
     }
@@ -479,54 +464,33 @@ static BOOL high_resolution(void)
 int main(void)
 {
     UINT16 *original_screen;
-
-    if (!high_resolution())
-        return 1;
-
+    if (!high_resolution()) {return 1;}
     original_screen = get_video_base();
-
     frames[0].base = (UINT8 *)original_screen;
     frames[1].base = aligned_screen();
-
     frames[0].valid = FALSE;
     frames[1].valid = FALSE;
-
     stop_sound();
-
     install_ikbd();
-
     install_vbl();
-
     if (show_menu(frames[0].base,
                   frames[1].base)) {
-
         init_model(&game.model, game_seed);
-
         game.shoot_requested = FALSE;
         game.restart_requested = FALSE;
         game.pending_ticks = 0;
-
         run_game();
     }
-
     set_vbl_handler(0);
-
     stop_sound();
-
     show_frame(&frames[0]);
-
     /*
      * Wait for the hardware to reload the
      * original framebuffer address.
      */
-    while (!render_request)
-        ;
-
+    while (!render_request) { ;}
     uninstall_ikbd();
-
     uninstall_vbl();
-
     clear_screen((UINT32 *)original_screen);
-
     return 0;
 }
