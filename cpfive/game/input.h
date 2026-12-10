@@ -11,15 +11,6 @@
  * Notes:       This module is game-independent. Operating-system calls are handled in input.c, not in the game module.
  */
 
-/*
- * File:        input.h
- * Course:      COMP 2659 - Computing Machinery II
- * Instructor:  Steve Kalmar
- * Team/Author: Ranvir Gill, Nehaal Irtija, Manjot Kambo
- *
- * Purpose:     Provides a game-independent interface
- *              for keyboard and mouse input.
- */
 
 #ifndef INPUT_H
 #define INPUT_H
