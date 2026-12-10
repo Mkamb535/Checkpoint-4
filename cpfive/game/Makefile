@@ -140,11 +140,11 @@ test_psg.tos: test_psg.o psg.o intr.o
 
 # ---- music test ----
 
-test_mus.o: test_mus.c music.h psg.h
+test_mus.o: test_mus.c music.h psg.h vbl.h ikbd.h
 	cc68x -g -c test_mus.c
 
-test_mus.tos: test_mus.o music.o psg.o intr.o
-	cc68x -g test_mus.o music.o psg.o intr.o -o test_mus.tos
+test_mus.tos: test_mus.o music.o psg.o intr.o isr.o vbl.o vbl_isr.o ikbd.o ikbd_isr.o
+	cc68x -g test_mus.o music.o psg.o intr.o isr.o vbl.o vbl_isr.o ikbd.o ikbd_isr.o -o test_mus.tos
 
 # ---- sound effects test ----
 
