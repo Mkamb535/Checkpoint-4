@@ -309,7 +309,8 @@ static int handle_click(const MouseState *mouse)
  * Purpose:  Handles optional keyboard
  *           shortcuts on the main menu.
  * Inputs:   Void
- * Outputs:  Void
+ * Returns:  1 for play, -1 for quit,
+ *           or 0 for no selection.
  */
 static int handle_menu_key(void)
 {
@@ -372,7 +373,84 @@ static void render_menu(UINT8 *base,
     draw_pointer(base, mouse);
 }
 
+/*
+ * Waits for the next vertical blank interrupt.
+ */
+static void wait_for_vbl(void)
+{
+    while (!render_request)
+        ;
+}
 
+/*
+ * Initializes both menu framebuffers and
+ * the mouse pointer background.
+ */
+static void init_menu(MenuState *state,
+                      UINT8 *front, UINT8 *back)
+{
+    state->buffers[0] = front;
+    state->buffers[1] = back;
+
+    state->backgrounds[0].valid = FALSE;
+    state->backgrounds[1].valid = FALSE;
+
+    draw_menu(back);
+
+    input_get_mouse(&state->mouse);
+    state->previous_buttons = state->mouse.buttons;
+
+    render_menu(back, &state->mouse,
+                &state->backgrounds[1]);
+
+    flip_menu(back);
+    wait_for_vbl();
+
+    draw_menu(front);
+
+    state->back_index = 0;
+}
+
+/*
+ * Processes mouse clicks and keyboard shortcuts.
+ * Returns 1 for play, -1 for quit or 0 otherwise.
+ */
+static int process_menu_input(MenuState *state)
+{
+    int selection = 0;
+
+    input_get_mouse(&state->mouse);
+
+    if ((state->mouse.buttons & MOUSE_LEFT) &&
+        !(state->previous_buttons & MOUSE_LEFT))
+        selection = handle_click(&state->mouse);
+
+    state->previous_buttons = state->mouse.buttons;
+
+    if (selection == 0)
+        selection = handle_menu_key();
+
+    return selection;
+}
+
+/*
+ * Updates the mouse pointer in the back buffer
+ * and schedules the next page flip.
+ */
+static void update_menu_display(MenuState *state)
+{
+    int index = state->back_index;
+
+    input_get_mouse(&state->mouse);
+
+    render_menu(state->buffers[index],
+                &state->mouse,
+                &state->backgrounds[index]);
+
+    flip_menu(state->buffers[index]);
+
+    state->back_index = 1 - index;
+}
 
 /*
  * Function: show_menu
@@ -385,64 +463,20 @@ static void render_menu(UINT8 *base,
  */
 BOOL show_menu(UINT8 *front, UINT8 *back)
 {
-    MouseState mouse;
-    CursorBackground backgrounds[2];
-    UINT8 *buffers[2];
-    UINT8 previous_buttons;
+    MenuState state;
     int selection = 0;
-    int back_index = 1;
 
-    buffers[0] = front;
-    buffers[1] = back;
-
-    backgrounds[0].valid = FALSE;
-    backgrounds[1].valid = FALSE;
-
-    draw_menu(back);
-
-    input_get_mouse(&mouse);
-    previous_buttons = mouse.buttons;
-
-    render_menu(back, &mouse, &backgrounds[1]);
-
-    flip_menu(back);
-
-    while (!render_request)
-        ;
-
-    draw_menu(front);
-
-    back_index = 0;
+    init_menu(&state, front, back);
 
     while (selection == 0) {
 
-        input_get_mouse(&mouse);
+        selection = process_menu_input(&state);
 
-        if ((mouse.buttons & MOUSE_LEFT) &&
-            !(previous_buttons & MOUSE_LEFT))
-            selection = handle_click(&mouse);
-
-        previous_buttons = mouse.buttons;
-
-        if (selection == 0)
-            selection = handle_menu_key();
-
-        if (selection == 0 && render_request) {
-
-            input_get_mouse(&mouse);
-
-            render_menu(buffers[back_index],
-                        &mouse,
-                        &backgrounds[back_index]);
-
-            flip_menu(buffers[back_index]);
-
-            back_index = 1 - back_index;
-        }
+        if (selection == 0 && render_request)
+            update_menu_display(&state);
     }
 
-    while (!render_request)
-        ;
+    wait_for_vbl();
 
     return selection == 1;
 }
