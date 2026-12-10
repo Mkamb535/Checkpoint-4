@@ -11,13 +11,31 @@
  * Notes:       This module is game-independent. Operating-system calls are handled in input.c, not in the game module.
  */
 
+/*
+ * File:        input.h
+ * Course:      COMP 2659 - Computing Machinery II
+ * Instructor:  Steve Kalmar
+ * Team/Author: Ranvir Gill, Nehaal Irtija, Manjot Kambo
+ *
+ * Purpose:     Provides a game-independent interface
+ *              for keyboard and mouse input.
+ */
+
 #ifndef INPUT_H
 #define INPUT_H
 
-/* Returns 1 if keyboard input is available, 0 otherwise. */
+#include "ikbd.h"
+
+/* Checks whether keyboard input is available. */
 int has_input(void);
 
-/* Reads and returns the next keyboard character. */
+/* Returns the next keyboard character. */
 char get_input(void);
+
+/* Checks whether a specified key is held down. */
+BOOL input_key_down(UINT8 scancode);
+
+/* Retrieves the current mouse position and buttons. */
+void input_get_mouse(MouseState *mouse);
 
 #endif
