@@ -76,3 +76,20 @@ char get_input(void)
 {
     return translate_scancode(read_scancode());
 }
+
+/*
+ * Returns TRUE if the specified key is held down.
+ */
+BOOL input_key_down(UINT8 scancode)
+{
+    return key_is_down(scancode);
+}
+
+/*
+ * Retrieves the current mouse coordinates
+ * and mouse button state.
+ */
+void input_get_mouse(MouseState *mouse)
+{
+    get_mouse_state(mouse);
+}
