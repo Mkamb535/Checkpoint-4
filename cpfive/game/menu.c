@@ -55,6 +55,14 @@ typedef struct {
     BOOL valid;
 } CursorBackground;
 
+typedef struct {
+    MouseState mouse;
+    CursorBackground backgrounds[2];
+    UINT8 *buffers[2];
+    UINT8 previous_buttons;
+    int back_index;
+} MenuState;
+
 /*
  * Function: draw_large_char
  * Purpose:  Draws a character at twice its original font size.
@@ -364,6 +372,8 @@ static void render_menu(UINT8 *base,
     draw_pointer(base, mouse);
 }
 
+
+
 /*
  * Function: show_menu
  * Purpose:  Displays and manages the
@@ -390,7 +400,7 @@ BOOL show_menu(UINT8 *front, UINT8 *back)
 
     draw_menu(back);
 
-    get_mouse_state(&mouse);
+    input_get_mouse(&mouse);
     previous_buttons = mouse.buttons;
 
     render_menu(back, &mouse, &backgrounds[1]);
@@ -406,7 +416,7 @@ BOOL show_menu(UINT8 *front, UINT8 *back)
 
     while (selection == 0) {
 
-        get_mouse_state(&mouse);
+        input_get_mouse(&mouse);
 
         if ((mouse.buttons & MOUSE_LEFT) &&
             !(previous_buttons & MOUSE_LEFT))
@@ -419,7 +429,7 @@ BOOL show_menu(UINT8 *front, UINT8 *back)
 
         if (selection == 0 && render_request) {
 
-            get_mouse_state(&mouse);
+            input_get_mouse(&mouse);
 
             render_menu(buffers[back_index],
                         &mouse,

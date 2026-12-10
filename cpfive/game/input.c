@@ -78,7 +78,9 @@ char get_input(void)
 }
 
 /*
- * Returns TRUE if the specified key is held down.
+ * Function: input_key_down
+ * Outputs:  BOOL -> TRUE if the specified key is held down.
+ *                -> FALSE otherwise
  */
 BOOL input_key_down(UINT8 scancode)
 {
@@ -86,8 +88,9 @@ BOOL input_key_down(UINT8 scancode)
 }
 
 /*
- * Retrieves the current mouse coordinates
- * and mouse button state.
+ * Function: input_get_mouse
+ * Purpose:  Retrieves the current mouse coordinates
+ *           and mouse button state.
  */
 void input_get_mouse(MouseState *mouse)
 {
