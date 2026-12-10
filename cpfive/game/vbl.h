@@ -1,3 +1,9 @@
+/*
+ * File:        vbl.c
+ * Course:      COMP 2659 - Computing Machinery II
+ * Instructor:  Steve Kalmar
+ * Team/Author: Ranvir Gill, Nehaal Irtija, Manjot Kambo
+ */
 #ifndef VBL_H
 #define VBL_H
 

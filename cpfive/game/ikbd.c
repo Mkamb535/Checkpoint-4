@@ -81,9 +81,10 @@ static UINT8 packet_buttons = 0;
 static int delta_x = 0;
 
 /*
- * Purpose: Temporarily masks IKBD interrupts.
- * Precondition: Supervisor mode.
- * Returns: Previous MFP interrupt mask.
+ * Function:      mask_ikbd
+ * Purpose:       Temporarily masks IKBD interrupts.
+ * Precondition:  Supervisor mode.
+ * Returns:       UINT8 - Previous MFP interrupt mask.
  */
 static UINT8 mask_ikbd(void)
 {
@@ -97,8 +98,11 @@ static UINT8 mask_ikbd(void)
 }
 
 /*
- * Purpose: Restores the previous IKBD mask bit.
- * Precondition: Supervisor mode.
+ * Function:      restore_ikbd_mask
+ * Purpose:       Restores the previous IKBD mask bit.
+ * Inputs:        UINT8 old_mask - original IKBD interrupt
+ *                                 mask setting
+ * Precondition:  Supervisor mode.
  */
 static void restore_ikbd_mask(UINT8 old_mask)
 {
@@ -113,7 +117,10 @@ static void restore_ikbd_mask(UINT8 old_mask)
 }
 
 /*
- * Purpose: Initializes keyboard and mouse state.
+ * Function: reset_input_state
+ * Purpose:  Initializes keyboard and mouse state.
+ * Inputs:   Void
+ * Outputs:  Void
  */
 static void reset_input_state(void)
 {
@@ -135,7 +142,8 @@ static void reset_input_state(void)
 }
 
 /*
- * Purpose: Installs the custom IKBD ISR.
+ * Function:     install_ikdb
+ * Purpose:      Installs the custom IKBD ISR.
  * Precondition: Called from user mode.
  */
 void install_ikbd(void)
@@ -169,7 +177,8 @@ void install_ikbd(void)
 }
 
 /*
- * Purpose: Restores the original TOS IKBD ISR.
+ * Function:     uninstall_ikbd
+ * Purpose:      Restores the original TOS IKBD ISR.
  * Precondition: Called from user mode.
  */
 void uninstall_ikbd(void)
@@ -200,8 +209,11 @@ void uninstall_ikbd(void)
 }
 
 /*
- * Purpose: Adds a key press to the circular queue.
- * Notes: Discards new input if the queue is full.
+ * Function: enqueue_key
+ * Purpose:  Adds a key press to the circular queue.
+ * Inputs:   UINT8 scancode - the 8 bit keyboard 
+ *                            scancode to store
+ * Notes:    Discards new input if the queue is full.
  */
 static void enqueue_key(UINT8 scancode)
 {
@@ -216,7 +228,9 @@ static void enqueue_key(UINT8 scancode)
 }
 
 /*
- * Purpose: Processes keyboard make and break codes.
+ * Function: process_key
+ * Purpose:  Processes keyboard make and break codes.
+ * Inputs:   UINT8 code - 8 bit make or break code
  */
 static void process_key(UINT8 code)
 {
@@ -236,8 +250,11 @@ static void process_key(UINT8 code)
 }
 
 /*
- * Purpose: Converts an unsigned byte into a
- *          signed mouse movement value.
+ * Function: signed_delta
+ * Purpose:  Converts an unsigned byte into a
+ *           signed mouse movement value.
+ * Inputs:   UINT8 value - represents mouse movement
+ * Outputs:  int - signed mouse movement value
  */
 static int signed_delta(UINT8 value)
 {
@@ -248,7 +265,9 @@ static int signed_delta(UINT8 value)
 }
 
 /*
- * Purpose: Keeps a coordinate within its bounds.
+ * Function: clamp_coordinate
+ * Purpose:  Keeps a coordinate within its bounds.
+ * Inputs:   int value
  */
 static int clamp_coordinate(int value, int maximum)
 {
@@ -262,7 +281,10 @@ static int clamp_coordinate(int value, int maximum)
 }
 
 /*
- * Purpose: Applies a completed mouse packet.
+ * Function: update_mouse
+ * Purpose:  Applies a completed mouse packet.
+ * Inputs:   int dx - horizontal displacement of mouse
+ *           int dy - vertical displacement of mouse
  */
 static void update_mouse(int dx, int dy)
 {
@@ -276,8 +298,10 @@ static void update_mouse(int dx, int dy)
 }
 
 /*
- * Purpose: Processes one byte of keyboard or
- *          mouse input using a finite state machine.
+ * Function: process_byte
+ * Purpose:  Processes one byte of keyboard or
+ *           mouse input using a finite state machine.
+ * Inputs:   UINT8 value - byte recieved from IKBD
  */
 static void process_byte(UINT8 value)
 {
@@ -314,8 +338,9 @@ static void process_byte(UINT8 value)
 }
 
 /*
- * Purpose: Services an incoming IKBD interrupt.
- * Notes: Called from assembly in supervisor mode.
+ * Function: do_IKBD_ISR
+ * Purpose:  Services an incoming IKBD interrupt.
+ * Notes:    Called from assembly in supervisor mode.
  */
 void do_IKBD_ISR(void)
 {
@@ -341,7 +366,10 @@ void do_IKBD_ISR(void)
 }
 
 /*
- * Purpose: Checks whether keyboard input is queued.
+ * Function: keyboard_pending
+ * Purpose:  Checks whether keyboard input is queued.
+ * Outputs:  BOOL -> TRUE - an input is waiting to be processed
+ *                -> FALSE - the keyboard queue is empty
  */
 BOOL keyboard_pending(void)
 {
@@ -349,8 +377,9 @@ BOOL keyboard_pending(void)
 }
 
 /*
- * Purpose: Removes the oldest queued key press.
- * Returns: Scancode, or zero if the queue is empty.
+ * Function: read_scancode
+ * Purpose:  Removes the oldest queued key press.
+ * Returns:  UINT8 - Scancode, or zero if the queue is empty.
  */
 UINT8 read_scancode(void)
 {
@@ -378,7 +407,12 @@ UINT8 read_scancode(void)
 }
 
 /*
- * Purpose: Checks whether a key is held down.
+ * Function: key_is_down
+ * Purpose:  Checks whether a key is held down.
+ * Inputs:   UINT8 scancode - the scancode that 
+ *                            is being checked
+ * Outputs:  BOOL -> TRUE - the key is currently pressed down
+ *                -> FALSE - the key is not pressed down
  */
 BOOL key_is_down(UINT8 scancode)
 {
@@ -389,8 +423,10 @@ BOOL key_is_down(UINT8 scancode)
 }
 
 /*
- * Purpose: Copies a consistent snapshot of the
- *          current mouse position and buttons.
+ * Function: get_mouse_state
+ * Purpose:  Copies a consistent snapshot of the
+ *           current mouse position and buttons.
+ * Inputs:   MouseState *mouse - current mouse state
  */
 void get_mouse_state(MouseState *mouse)
 {

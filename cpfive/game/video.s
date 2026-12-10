@@ -1,4 +1,8 @@
-; COMP 2659 - Checkpoint 5
+; File:        video.s
+; Course:      COMP 2659 - Computing Machinery II
+; Instructor:  Steve Kalmar
+; Team/Author: Ranvir Gill, Nehaal Irtija, Manjot Kambo 
+
 ; Video base register access for Atari ST.
 
         xdef    _read_video_base

@@ -1,4 +1,8 @@
-; COMP 2659 - Checkpoint 5
+; File:        intr.s
+; Course:      COMP 2659 - Computing Machinery II
+; Instructor:  Steve Kalmar
+; Team/Author: Ranvir Gill, Nehaal Irtija, Manjot Kambo 
+
 ; Interrupt masking utilities.
 ; Both routines require supervisor mode.
 

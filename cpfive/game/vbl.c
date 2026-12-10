@@ -1,6 +1,10 @@
 /*
- * COMP 2659 - Checkpoint 5
- * Vertical blank interrupt management.
+ * File:        vbl.c
+ * Course:      COMP 2659 - Computing Machinery II
+ * Instructor:  Steve Kalmar
+ * Team/Author: Ranvir Gill, Nehaal Irtija, Manjot Kambo
+ *
+ * Purpose: Vertical blank interrupt management.
  */
 
 #include <osbind.h>
@@ -15,7 +19,8 @@ static BOOL installed = FALSE;
 static VBLHandler volatile game_handler = 0;
 
 /*
- * Purpose: Installs the custom VBL interrupt handler.
+ * Function: install_vbl
+ * Purpose:  Installs the custom VBL interrupt handler.
  */
 void install_vbl(void)
 {
@@ -30,7 +35,8 @@ void install_vbl(void)
 }
 
 /*
- * Purpose: Restores the original TOS VBL handler.
+ * Function: uninstall_vbl
+ * Purpose:  Restores the original TOS VBL handler.
  */
 void uninstall_vbl(void)
 {
@@ -46,8 +52,9 @@ void uninstall_vbl(void)
 }
 
 /*
- * Purpose: Registers a function to execute on
- *          each vertical blank.
+ * Function:     set_vbl_handler
+ * Purpose:      Registers a function to execute on
+ *               each vertical blank.
  * Precondition: Called from user mode.
  */
 void set_vbl_handler(VBLHandler handler)
@@ -65,9 +72,10 @@ void set_vbl_handler(VBLHandler handler)
 }
 
 /*
- * Purpose: Processes vertical blank events and
- *          requests the next frame.
- * Called by the assembly ISR.
+ * Function: do_VBL_ISR
+ * Purpose:  Processes vertical blank events and
+ *           requests the next frame.
+ * Note:     Called by the assembly ISR.
  */
 void do_VBL_ISR(void)
 {

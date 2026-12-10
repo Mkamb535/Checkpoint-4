@@ -1,6 +1,10 @@
 /*
- * COMP 2659 - Checkpoint 5
- * Video hardware test driver.
+ * File:        test_vid.c
+ * Course:      COMP 2659 - Computing Machinery II
+ * Instructor:  Steve Kalmar
+ * Team/Author: Ranvir Gill, Nehaal Irtija, Manjot Kambo
+ *
+ * Purpose: Video hardware test driver.
  */
 
 #include <stdio.h>

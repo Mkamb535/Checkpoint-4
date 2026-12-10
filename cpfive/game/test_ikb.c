@@ -1,6 +1,10 @@
 /*
- * COMP 2659 - Checkpoint 5
- * Keyboard and mouse interrupt test driver.
+ * File:        test_ikb.c
+ * Course:      COMP 2659 - Computing Machinery II
+ * Instructor:  Steve Kalmar
+ * Team/Author: Ranvir Gill, Nehaal Irtija, Manjot Kambo
+ *
+ * Purpose: Keyboard and mouse interrupt test driver.
  */
 
 #include <stdio.h>

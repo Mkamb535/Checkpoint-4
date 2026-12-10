@@ -1,4 +1,8 @@
-; COMP 2659 - Checkpoint 5
+; File:        ikbd_isr.s
+; Course:      COMP 2659 - Computing Machinery II
+; Instructor:  Steve Kalmar
+; Team/Author: Ranvir Gill, Nehaal Irtija, Manjot Kambo 
+
 ; Keyboard and mouse interrupt service routine.
 
         xdef    _ikbd_isr

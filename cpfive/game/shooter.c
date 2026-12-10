@@ -50,7 +50,16 @@ static UINT32 game_seed = 1UL;
 static UINT16 fire_ticks = 0;
 
 /*
- * Returns a 256-byte aligned address within static screen storage.
+ * Function: aligned_screen
+ * Purpose:  Returns a 256-byte aligned address within
+ *           static screen storage.
+ * Details:  This function ensures that the second FB is
+ *           aligned to a 256 byte boundary like the 
+ *           original FB, so that it can be used for the 
+ *           double buffering.
+ * Inputs:   void
+ * Outputs:  UINT8 - pointer that points to the aligned 
+ *                   starting address of the second FB
  */
 static UINT8 *aligned_screen(void)
 {
@@ -62,7 +71,12 @@ static UINT8 *aligned_screen(void)
 }
 
 /*
- * Records keyboard requests without immediately changing positions or shot slots.
+ * Function: handle_input
+ * Purpose:  Records keyboard requests without immediately
+ *           changing positions or shot slots.
+ * Inputs:   Game *game - current game model
+ *           char key - character retrieved from the keyboard
+ * Outputs:  void
  */
 static void handle_input(Game *game, char key)
 {
@@ -102,8 +116,12 @@ static void handle_input(Game *game, char key)
 }
 
 /*
- * Resets the game model, screen history and sound
- * when the player requests a restart.
+ * Function: restart_game
+ * Purpose:  Resets the game model and screen history
+ *           when the player requests a restart.
+ * Inputs:   Game *game - pointer to the current game
+ *                        model
+ * Outputs:  Void
  */
 static void restart_game(Game *game)
 {
@@ -124,8 +142,12 @@ static void restart_game(Game *game)
 }
 
 /*
- * Processes pending input and advances the model
- * according to elapsed VBL ticks.
+ * Function: update_game
+ * Purpose: Processes pending input and advances the model
+ *          according to the elapsed VBL clock ticks.
+ * Inputs:  Game *game - pointer to the current game model
+ *          UINT32 elapsed - VBL ticks that have elapsed since
+ *                           previous update
  */
 static void update_game(Game *game, UINT32 elapsed)
 {
@@ -159,8 +181,10 @@ static void update_game(Game *game, UINT32 elapsed)
 }
 
 /*
- * Generates repeated shooting requests while
- * the spacebar is held down.
+ * Function: update_auto_fire
+ * Purpose:  Generates repeated shooting requests while
+ *           the spacebar is held down.
+ * Inputs:   Game *game - the current model of the game
  */
 static void update_auto_fire(Game *game)
 {
@@ -181,7 +205,14 @@ static void update_auto_fire(Game *game)
 }
 
 /*
- * Clears a rectangular object footprint using the raster library's row/column convention.
+ * Function: erase_object
+ * Purpose:  Clears a rectangular object footprint using
+ *           the raster library's row/column convention.
+ * Inputs:   UINT8 *base - memory address of the FB
+ *           int x - horizontal position of the object
+ *           int y - veritical position of the object
+ *           int w - width of the object in pixels
+ *           int h - height of the object in pixels
  */
 static void erase_object(UINT8 *base, int x, int y,
                          int w, int h)
@@ -191,7 +222,16 @@ static void erase_object(UINT8 *base, int x, int y,
 }
 
 /*
- * Erases previous object footprints instead of clearing the entire framebuffer.
+ * Function: erase_previous
+ * Purpose:  Erases previous object footprints instead
+ *           of clearing the entire framebuffer.
+ * Details:  This is the function that performs the selective
+ *           erasure, instead of erasing everything, and 
+ *           rendering everything each time. This function
+ *           focuses on the ship, asteroids, and shots, to erase
+ *           for re-rendering.
+ * Inputs:   Frame *frame - Framebuffer
+ * Outputs:  Void
  */
 static void erase_previous(Frame *frame)
 {
@@ -229,7 +269,19 @@ static void erase_previous(Frame *frame)
 }
 
 /*
- * Updates the selected screen and saves its model for the next time that framebuffer is used.
+ * Function: draw_frame
+ * Purpose:  Updates the selected screen and saves its model
+ *           for the next time that framebuffer is used.
+ * Details:  This function first checks if there is a previous rendered model
+ *           of the game, if there is, then it calls erase_previous to perform
+ *           selective erasure. Otherwise it calls clear_screen to clear the
+ *           entire FB, and it then draws the current game model when it calls
+ *           the function render. It then copies the entire model into the FB's
+ *           previous member, for the process to happen again. It finally sets the
+ *           valid flag to TRUE to tell that the FB does contain a rendered model.
+ * Inputs:   Frame *frame - the FB to update and its previous rendering history
+ *           const Model *model - current game model without allowing for
+ *                                modifications
  */
 static void draw_frame(Frame *frame, const Model *model)
 {
@@ -245,8 +297,13 @@ static void draw_frame(Frame *frame, const Model *model)
 }
 
 /*
- * Schedules a framebuffer flip and clears
- * the current render request.
+ * Function: show_frame
+ * Purpose:  Schedules a framebuffer flip and clears
+ *           the current render request.
+ * Details:  The functions first sets the screen, by calling Setscreen,
+ *           it then waits for the VBL to advance before allowing the
+ *           program to continue.
+ * Inputs:   Frame *frame - pointer to the FB
  */
 static void show_frame(Frame *frame)
 {
@@ -265,7 +322,11 @@ static void show_frame(Frame *frame)
 }
 
 /*
- * Updates background music while the game is running.
+ * Function: Update_game_music
+ * Purpose:  Updates background music while the game is running.
+ * Inputs:   const Game *game - pointer to the current game model
+ *           UINT32 elapsed - Number of clock ticks elapsed since
+ *                            the previous update
  */
 static void update_game_music(const Game *game,
                               UINT32 elapsed)
@@ -275,8 +336,9 @@ static void update_game_music(const Game *game,
 }
 
 /*
- * Performs game updates once per vertical blank.
- * Called from the custom VBL ISR.
+ * Function: game_vbl_handler
+ * Purpose:  Performs game updates once per vertical blank.
+ *           Called from the custom VBL ISR.
  */
 static void game_vbl_handler(void)
 {
@@ -292,8 +354,10 @@ static void game_vbl_handler(void)
 }
 
 /*
- * Processes keyboard input without allowing
- * concurrent VBL updates to the game model.
+ * Function: process_game_input
+ * Purpose: Processes keyboard input without allowing
+ *          concurrent VBL updates to the game model.
+ * Inputs:  char key - keyboard input character
  */
 static void process_game_input(char key)
 {
@@ -313,8 +377,9 @@ static void process_game_input(char key)
 }
 
 /*
- * Copies the game model for rendering without
- * concurrent modifications from the VBL ISR.
+ * Function: capture_model
+ * Purpose:  Copies the game model for rendering without
+ *           concurrent modifications from the VBL ISR.
  */
 static void capture_model(void)
 {
@@ -331,7 +396,11 @@ static void capture_model(void)
 }
 
 /*
- * Runs the interrupt-driven main game loop.
+ * Function: run_game
+ * Purpose:  Runs the main game loop.
+ * Details:  Polls keyboard input and the system clock independently. 
+             Updates and renders the game only when the clock advances.
+ * Inputs:   Game *game - the current game model
  */
 static void run_game(void)
 {
@@ -381,8 +450,11 @@ static void run_game(void)
 }
 
 /*
- * Checks whether the Atari ST is operating
- * in monochrome high-resolution mode.
+ * Function: high_resolution
+ * Purpose:  Checks whether the Atari ST is operating
+ *           in monochrome high-resolution mode.
+ * Outputs:  BOOL -> TRUE - in high resolution
+ *                -> FALSE - not in high resolution
  */
 static BOOL high_resolution(void)
 {
