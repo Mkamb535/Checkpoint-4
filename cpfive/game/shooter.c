@@ -187,7 +187,7 @@ static void update_game(Game *game, UINT32 elapsed)
 static void update_auto_fire(Game *game)
 {
     if (!model_is_running(&game->model) ||
-        !key_is_down(KEY_SPACE)) {
+        !input_key_down(KEY_SPACE)) {
 
         fire_ticks = 0;
         return;
@@ -298,9 +298,6 @@ static void draw_frame(Frame *frame, const Model *model)
  * Function: show_frame
  * Purpose:  Schedules a framebuffer flip and clears
  *           the current render request.
- * Details:  The functions first sets the screen, by calling Setscreen,
- *           it then waits for the VBL to advance before allowing the
- *           program to continue.
  * Inputs:   Frame *frame - pointer to the FB
  */
 static void show_frame(Frame *frame)

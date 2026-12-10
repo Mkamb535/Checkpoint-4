@@ -290,7 +290,7 @@ static BOOL inside_button(const MouseState *mouse,
  * Function: handle_click
  * Purpose:  Determines which menu option
  *           was selected by the mouse.
- * Returns:  int -1 for play, -1 for quit,
+ * Returns:  int 1 for play, -1 for quit,
  *           or 0 for no selection.
  */
 static int handle_click(const MouseState *mouse)
@@ -391,52 +391,34 @@ BOOL show_menu(UINT8 *front, UINT8 *back)
     UINT8 previous_buttons;
     int selection = 0;
     int back_index = 1;
-
     buffers[0] = front;
     buffers[1] = back;
-
     backgrounds[0].valid = FALSE;
     backgrounds[1].valid = FALSE;
-
     draw_menu(back);
-
     input_get_mouse(&mouse);
     previous_buttons = mouse.buttons;
-
     render_menu(back, &mouse, &backgrounds[1]);
-
     flip_menu(back);
-
-    while (!render_request)
-        ;
-
+    while (!render_request) {;}
     draw_menu(front);
-
     back_index = 0;
-
     while (selection == 0) {
-
         input_get_mouse(&mouse);
-
         if ((mouse.buttons & MOUSE_LEFT) &&
-            !(previous_buttons & MOUSE_LEFT))
-            selection = handle_click(&mouse);
-
+            !(previous_buttons & MOUSE_LEFT)){
+                selection = handle_click(&mouse); 
+            }
         previous_buttons = mouse.buttons;
-
-        if (selection == 0)
-            selection = handle_menu_key();
-
+        if (selection == 0) {
+           selection = handle_menu_key(); 
+        }
         if (selection == 0 && render_request) {
-
             input_get_mouse(&mouse);
-
             render_menu(buffers[back_index],
                         &mouse,
                         &backgrounds[back_index]);
-
             flip_menu(buffers[back_index]);
-
             back_index = 1 - back_index;
         }
     }
